@@ -16,7 +16,12 @@ test('ilk ekstre ayı: Ekim boş satırı yok, üç kayıt aynen kalır; kısmi 
  for(let i=0;i<4;i++)await page.getByRole('button',{name:'Önceki ay',exact:true}).click();await expect(page.getByRole('button',{name:'Bankkart Gold Troy ayrıntısı',exact:true})).toHaveCount(0);
  await open();await page.getByLabel('İlk ekstre ayı',{exact:true}).selectOption('11');await page.getByRole('button',{name:'Kaydet',exact:true}).click();
  const nav=page.getByRole('navigation',{name:'Önizleme ekranı'});await nav.getByRole('button',{name:'Ekim özeti',exact:true}).click();await page.getByRole('button',{name:'30 gün',exact:true}).click();await expect(page.getByText('1 ekstre eksik · Sonuç kesinleşmedi',{exact:true})).toHaveCount(0);
- await nav.getByRole('button',{name:'Bankalar',exact:true}).click();await page.getByRole('button',{name:'Ziraat Bankası ayrıntısı',exact:true}).click();await page.getByRole('button',{name:'Bankkart Gold Troy ayrıntısı',exact:true}).click();await expect(page.getByRole('dialog')).toContainText('Kasım 2026');await page.getByRole('button',{name:'Kapat',exact:true}).click();
+ await nav.getByRole('button',{name:'Bankalar',exact:true}).click();
+ // Banka listesi ve banka başlığı logolu olmalı.
+ await expect(page.locator('.bank-row .bank-mark img')).toHaveAttribute('src','/banks/ziraat.ico');
+ await page.getByRole('button',{name:'Ziraat Bankası ayrıntısı',exact:true}).click();
+ await expect(page.locator('.bank-title .bank-mark img')).toHaveAttribute('src','/banks/ziraat.ico');
+await page.getByRole('button',{name:'Bankkart Gold Troy ayrıntısı',exact:true}).click();await expect(page.getByRole('dialog')).toContainText('Kasım 2026');await page.getByRole('button',{name:'Kapat',exact:true}).click();
  await nav.getByRole('button',{name:'Ödemeler',exact:true}).click();await open();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  if(info.project.use.viewport.width===375)await page.screenshot({path:'/tmp/finown-first-statement-form.png',fullPage:false});

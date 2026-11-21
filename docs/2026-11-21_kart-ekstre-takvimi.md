@@ -59,3 +59,27 @@ limit dipnotunu bekleyen iki satır yeni listeye göre yenilendi.
 - Tarih mantığı bankaların gerçek ekstre davranışıyla değil, uygulamadaki kayıtlı kesim/son
   ödeme günleriyle doğrulandı; dipnot bunu kullanıcıya da söylüyor.
 - Canlı yayın (Netlify derlemesi) bu kayıtla doğrulanmış sayılmaz; push sonrası kontrol edilmeli.
+
+## 21 Kasım — Güncelleme: sanal kartlar listeden çıktı, banka logoları Bankalar sayfasında
+
+Kullanıcı talebiyle iki değişiklik daha yapıldı ve canlıya alındı.
+
+- **Sanal kartlar artık "Avantajlı kartlar" listesinde yok.** Gerekçe: sanal kartın harcaması
+  bağlı olduğu fiziksel kartın ekstresine girer; listede ayrı satır olarak görünmesi aynı
+  vadeyi ikinci kez gösteriyordu. Filtre `cardType === "virtual"` kayıtlarını eler
+  (`src/domain/bestCards.js`). Ana kart listede olduğu gibi duruyor.
+- Kendi kesim/son ödeme günü olmayan ama bir **ana karta bağlı fiziksel kart**, ana kartın
+  ekstresini izlemeye devam ediyor; bu yol testte korundu.
+- **Bankalar sayfasında banka logosu:** hem banka listesi satırlarında hem de banka ayrıntı
+  başlığında logo gösteriliyor. Logosu tanınmayan bankada eski renkli gradyan rozet ve
+  `landmark` ikonu korunuyor; logo yüklenemezse de aynı rozete düşülüyor.
+- `BankMark` bileşeni `className`, `tone` ve `size` kabul ediyor; eski çağrı yerlerinin
+  görünümü değişmedi.
+
+Testler: `npm test` 106/106, `npm run test:mobile` 135/135, lint temiz, build başarılı.
+`tests/e2e/card-statements.spec.js` banka listesi ve başlıktaki logo kaynağını doğruluyor;
+`tests/best-cards.test.mjs` sanal kartın listelenmediğini doğruluyor.
+
+**DOĞRULANMADI:** Gerçek kart ve banka kayıtlarıyla canlı görsel kontrol yapılmadı. Logo
+eşleştirmesi banka adından yapılır (`src/domain/bankIdentity.js`); kayıtlı adı listede
+olmayan bankalar rozetle görünür.

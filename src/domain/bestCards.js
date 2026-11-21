@@ -54,13 +54,15 @@ export function cardSchedule(card, byId, today) {
   };
 }
 
-// Bütün kartlar listelenir; vadesi en uzun olan başta, tarihi eksik olanlar sonda.
+// Sanal kartlar dışındaki bütün kartlar listelenir; vadesi en uzun olan başta,
+// tarihi eksik olanlar sonda.
 export function cardSchedules(products = [], today = new Date()) {
   const base = new Date(today);
   base.setHours(0, 0, 0, 0);
   const byId = new Map((products || []).map((product) => [String(product.id), product]));
   return (products || [])
-    .filter((product) => product.type === "card")
+    // Sanal kartlar listelenmez: harcaması bağlı olduğu kartın ekstresine girer.
+    .filter((product) => product.type === "card" && product.cardType !== "virtual")
     .map((card) => cardSchedule(card, byId, base))
     .sort((a, b) => {
       if (a.incomplete !== b.incomplete) return a.incomplete ? 1 : -1;

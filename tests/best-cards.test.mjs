@@ -32,20 +32,29 @@ test('month-end days are clamped to the last day of a short month', () => {
     assert.equal(iso(only.pay), '2027-03-10');
 });
 
-test('a virtual card without its own days follows the parent statement', () => {
+test('virtual cards are left out; their spending belongs to the parent statement', () => {
     const products = [
         card({ id: 10, name: 'Ana kart', cutoffDay: 20, paymentDueDay: 30 }),
         card({ id: 11, name: 'Sanal kart', cardType: 'virtual', parentCardId: 10, cutoffDay: '', paymentDueDay: null }),
+        card({ id: 12, name: 'Günü dolu sanal kart', cardType: 'virtual', parentCardId: 10, cutoffDay: 2, paymentDueDay: 12 }),
     ];
     const rows = cardSchedules(products, new Date(2026, 10, 10));
-    const virtual = rows.find((row) => row.card.id === 11);
-    assert.equal(virtual.incomplete, false);
-    assert.equal(virtual.inheritedFrom.id, 10);
-    assert.equal(iso(virtual.cutoff), '2026-11-20');
-    assert.equal(iso(virtual.pay), '2026-11-30');
+    assert.deepEqual(rows.map((row) => row.card.id), [10]);
 });
 
-test('every card is listed; the ones without recorded days are flagged and sorted last', () => {
+test('a card without its own days but with a parent card follows that statement', () => {
+    const products = [
+        card({ id: 10, name: 'Ana kart', cutoffDay: 20, paymentDueDay: 30 }),
+        card({ id: 11, name: 'Ek kart', parentCardId: 10, cutoffDay: '', paymentDueDay: null }),
+    ];
+    const extra = cardSchedules(products, new Date(2026, 10, 10)).find((row) => row.card.id === 11);
+    assert.equal(extra.incomplete, false);
+    assert.equal(extra.inheritedFrom.id, 10);
+    assert.equal(iso(extra.cutoff), '2026-11-20');
+    assert.equal(iso(extra.pay), '2026-11-30');
+});
+
+test('every physical card is listed; the ones without recorded days are flagged and sorted last', () => {
     const products = [
         card({ id: 21, name: 'Zaman kaydı yok' }),
         card({ id: 22, name: 'Bilgisi tam', cutoffDay: 8, paymentDueDay: 18 }),
@@ -53,8 +62,8 @@ test('every card is listed; the ones without recorded days are flagged and sorte
         { id: 24, type: 'loan', name: 'Kredi', cutoffDay: 3, paymentDueDay: 9 },
     ];
     const rows = cardSchedules(products, new Date(2026, 10, 10));
-    assert.deepEqual(rows.map((row) => row.card.id), [22, 23, 21]);
-    assert.deepEqual(rows.map((row) => !!row.incomplete), [false, true, true]);
+    assert.deepEqual(rows.map((row) => row.card.id), [22, 21]);
+    assert.deepEqual(rows.map((row) => !!row.incomplete), [false, true]);
     assert.equal(rows[1].cutoff, undefined);
 });
 

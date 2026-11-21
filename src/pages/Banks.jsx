@@ -3,6 +3,7 @@ import { RecordRow } from "../components/items/RecordRow";
 import React, { useState } from "react";
 import { useData } from "../context/store";
 import { Icon } from "../components/ui/Icon";
+import BankMark from "../components/ui/BankMark";
 import { formatMoneyTR, formatDateTR } from "../utils";
 
 import { debtPlans, loanRemaining } from "../domain/plans";
@@ -39,7 +40,10 @@ export default function Banks({ onOpenModal }) {
           <Icon name="chevron-left" size={17} /> Tüm bankalar
         </button>
         <div className="page-title">
-          <h1>{selectedBank.name}</h1>
+          <span className="bank-title">
+            <BankMark bank={selectedBank} className="bank-mark" tone={`bg-gradient-to-br ${selectedBank.color}`} size={20} />
+            <h1>{selectedBank.name}</h1>
+          </span>
           {!readOnly && <div className="flex">
             <button
               className="icon-button"
@@ -283,9 +287,7 @@ export default function Banks({ onOpenModal }) {
               onClick={() => setSelectedBank(bank)}
               aria-label={`${bank.name} ayrıntısı`}
             >
-              <span className={`bank-mark bg-gradient-to-br ${bank.color}`}>
-                <Icon name="landmark" size={20} />
-              </span>
+              <BankMark bank={bank} className="bank-mark" tone={`bg-gradient-to-br ${bank.color}`} size={20} />
               <span>
                 <strong>{bank.name}</strong>
                 <small>{bankProducts.length} ürün</small>
