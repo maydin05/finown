@@ -842,113 +842,91 @@ button:disabled {
   }
 }
 
-.best-card-feature {
-  border: 1px solid var(--line);
-  background: #f4f8f2;
-  border-radius: 20px;
-  padding: 20px;
-  margin: 20px 0 12px;
-}
-.best-card-caption {
-  color: var(--green);
-  font-size: 13px;
-  font-weight: 700;
-  margin-bottom: 16px;
-}
-.best-card-title {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: center;
-}
-.best-card-title > div:first-child {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.best-card-title h3 {
-  font-size: 19px;
-  font-weight: 750;
-}
-.best-card-days {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  flex-shrink: 0;
-  color: var(--green);
-}
-.best-card-days strong {
-  font-size: 36px;
-  line-height: 1.1;
-  letter-spacing: -1px;
-}
-.best-card-days span,
-.best-card-term span {
-  font-size: 12px;
-  color: var(--muted);
-}
-.best-card-feature .detail-list {
-  margin-bottom: 0;
-}
-.best-card-nearest {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  font-size: 13px;
-  color: var(--muted);
-  margin: 16px 0 24px;
-}
-.best-card-nearest svg {
-  flex-shrink: 0;
-}
-.best-card-list {
+/* Kart ekstre takvimi: her kart tek satırda — banka logosu, kesim ve son ödeme. */
+.card-schedule-list {
   list-style: none;
   padding: 0;
-  margin: 0;
+  margin: 14px 0 4px;
 }
-.best-card-list li {
+.card-schedule-row {
   display: flex;
   gap: 12px;
-  align-items: flex-start;
-  padding: 18px 0;
+  align-items: center;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
-.best-card-rank {
-  width: 27px;
-  height: 27px;
-  display: grid;
-  place-items: center;
+.card-schedule-row:last-child {
+  border-bottom: 0;
+}
+.card-schedule-row .bank-logo {
   flex-shrink: 0;
-  border-radius: 9px;
-  background: var(--paper);
-  color: var(--muted);
-  font-size: 13px;
 }
-.best-card-rank.recommended {
-  background: var(--green);
-  color: white;
-}
-.best-card-copy {
+.card-schedule-copy {
   min-width: 0;
   flex: 1;
-  overflow-wrap: anywhere;
-}
-.best-card-copy h4 {
-  font-size: 14px;
-  font-weight: 700;
-}
-.best-card-copy p {
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 4px;
-}
-.best-card-term {
-  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  gap: 2px;
+  overflow-wrap: anywhere;
 }
-.best-card-term strong {
-  font-size: 20px;
+.card-schedule-copy > strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.card-schedule-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.card-schedule-dates {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.card-schedule-dates b {
+  color: var(--muted);
+  font-weight: 600;
+}
+.card-schedule-dates svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.card-schedule-missing {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--amber);
+}
+.card-schedule-term {
+  flex-shrink: 0;
+  min-width: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--tint, var(--soft));
+  color: var(--accent, var(--green));
+  line-height: 1.1;
+}
+.card-schedule-term strong {
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+}
+.card-schedule-term span {
+  font-size: 12px;
+}
+.card-schedule-term.empty {
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 16px;
+  padding: 10px 8px;
 }
 .best-card-empty {
   padding: 32px 0;
@@ -1062,14 +1040,6 @@ body {
 .bottom-nav button.active {
   background: var(--tint);
   color: var(--accent);
-}
-.best-card-feature {
-  background: linear-gradient(140deg, #eaf4ec, #f4f0ff);
-  border-color: #d9e5da;
-}
-.best-card-rank:not(.recommended) {
-  background: #f1edfa;
-  color: #7455a6;
 }
 
 /* Shared entry/edit sheets. Header and actions remain outside the scrolling fields. */

@@ -3,9 +3,10 @@ import { RecordRow } from "../components/items/RecordRow";
 import React, { useState } from "react";
 import { useData } from "../context/store";
 import { Icon } from "../components/ui/Icon";
-import { formatMoneyTR, getDaysDifference, formatDateTR } from "../utils";
+import { formatMoneyTR, formatDateTR } from "../utils";
 
 import { debtPlans, loanRemaining } from "../domain/plans";
+import { cardSchedules } from "../domain/bestCards";
 
 export default function Banks({ onOpenModal }) {
   const data = useData();
@@ -14,99 +15,8 @@ export default function Banks({ onOpenModal }) {
   const [selectedBank, setSelectedBank] = useState(null);
   const getLoanRemaining = (loan) => loanRemaining(loan, payments);
 
-  /**
-   * Avantajli Kart Algoritmasi
-   *
-   * Hedef: Bugun yapilan harcamayi en gec tarihte odemesini saglayacak karti bulmak.
-   *
-   * Turkiye Bankacilik Kurallari:
-   * - Hesap kesim tarihi = Ekstrenin olusturdugu gun
-   * - Son odeme tarihi = Kesim gunu + yaklasik 10 gun (bankaya gore degisir)
-   * - Bugun yapilan harcama = Mevcut kesim donemine dahil olur
-   *
-   * Kurallar:
-   * - Eger bugun < kesim_tarihi: Harcama bu ayin ekstresine girer
-   * - Eger bugun >= kesim_tarihi: Harcama gelecek ayin ekstresine girer (en avantajli!)
-   */
-  const getBestCards = () => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const todayDay = today.getDate();
-
-    const cards = (products || []).filter(
-      (p) =>
-        p.type === "card" &&
-        Number(p.cutoffDay) > 0 &&
-        Number(p.paymentDueDay) > 0,
-    );
-
-    const getSafeDateForMonth = (yr, mon, dy) => {
-      const lastDay = new Date(yr, mon + 1, 0).getDate();
-      return new Date(yr, mon, Math.min(dy, lastDay));
-    };
-
-    const calculateCardAdvantage = (card) => {
-      const cutoffDay = Number(card.cutoffDay);
-      const dueDay = Number(card.paymentDueDay);
-
-      const year = today.getFullYear();
-      const month = today.getMonth();
-
-      let cutoffDate, paymentDate;
-      let isNextPeriod = false;
-
-      if (todayDay < cutoffDay) {
-        // Kesim tarihi henuz gelmedi - bu ayin ekstresine girecek
-        cutoffDate = getSafeDateForMonth(year, month, cutoffDay);
-        // Odeme genellikle kesimden sonraki ayin dueDay'inde
-        // Ama bazi bankalar ayni ay icinde odeme aliyor, kontrol edelim
-        if (dueDay > cutoffDay) {
-          // Ayni ay icinde odeme (orn: kesim 10, odeme 20)
-          paymentDate = getSafeDateForMonth(year, month, dueDay);
-        } else {
-          // Sonraki ay odeme (orn: kesim 25, odeme 5)
-          paymentDate = getSafeDateForMonth(year, month + 1, dueDay);
-        }
-      } else {
-        // Kesim tarihi gecti - gelecek ayin ekstresine girecek (AVANTAJLI!)
-        isNextPeriod = true;
-        cutoffDate = getSafeDateForMonth(year, month + 1, cutoffDay);
-        // Odeme gelecek kesimden sonra
-        if (dueDay > cutoffDay) {
-          paymentDate = getSafeDateForMonth(year, month + 1, dueDay);
-        } else {
-          paymentDate = getSafeDateForMonth(year, month + 2, dueDay);
-        }
-      }
-
-      cutoffDate.setHours(0, 0, 0, 0);
-      paymentDate.setHours(0, 0, 0, 0);
-
-      const daysToCutoff = getDaysDifference(cutoffDate, today);
-      const daysToPayment = getDaysDifference(paymentDate, today);
-
-      return {
-        card,
-        cutoff: cutoffDate,
-        pay: paymentDate,
-        daysToCutoff,
-        daysToPayment,
-        isNextPeriod, // Kesim gecmis mi (avantajli durum)
-      };
-    };
-
-    // Tum kartlari hesapla ve EN UZUN VADEYE gore sirala (buyuk -> kucuk)
-    const ranked = cards
-      .map(calculateCardAdvantage)
-      .sort((a, b) => b.daysToPayment - a.daysToPayment);
-
-    return ranked.slice(0, 5); // En iyi 5 karti dondur
-  };
-
-  const handleBestCards = () => {
-    const best = getBestCards();
-    onOpenModal("best_cards", best); // bestCards will be passed as payload
-  };
+  const handleBestCards = () =>
+    onOpenModal("best_cards", cardSchedules(products, new Date()));
 
   // Calculate Global Totals
   let globalCardLimit = 0;

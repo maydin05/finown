@@ -172,10 +172,12 @@ test("all simplified pages retain navigation, record actions, bank details and q
     name: "Avantajlı kartlar",
     exact: true,
   });
-  await expect(
-    cards.getByRole("region", { name: "En uzun vadeli kart" }),
-  ).toContainText("Örnek kart");
-  await expect(cards).toContainText("kullanılabilir limit değildir");
+  await expect(cards.locator(".card-schedule-row").first()).toContainText(
+    "Örnek kart",
+  );
+  await expect(cards).toContainText(
+    "ekstreye yansıma tarihi bankaya göre değişebilir",
+  );
   await noOverflow();
   await cards.getByRole("button", { name: "Tamam", exact: true }).click();
   await page.getByRole("button", { name: "Örnek Banka ayrıntısı" }).click();

@@ -62,7 +62,7 @@ const smallTargets = (page) =>
       .filter((row) => row.height < row.floor - 0.5);
   });
 
-for (const url of ["/tests/ui-preview.html?full=1", "/tests/ui-preview.html?app=1", "/tests/forms-preview.html"]) {
+for (const url of ["/tests/ui-preview.html?full=1", "/tests/ui-preview.html?app=1", "/tests/forms-preview.html", "/tests/card-schedule-preview.html"]) {
   test(`readable text and 44px touch targets on ${url}`, async ({ page }) => {
     await page.goto(url);
     expect(await smallText(page)).toEqual([]);
