@@ -4,6 +4,8 @@ Kişisel finans uygulaması: React + Vite, Supabase ve Netlify.
 
 ## Başlangıç
 
+- [UX paketi 1–4: sessiz kaydetme hatası, satır içi hata, yazı tabanı, dokunma hedefleri (yerel)](docs/2026-11-21_ux-paketi-1-4-yerel.md)
+
 - [Harcanabilir tutar ve maaş senaryoları: üretim yayın kaydı](docs/2026-11-03_harcanabilir-tutar-ve-senaryo-yayin.md)
 
 - [Harcanabilir tutar ve maaş senaryoları: yerel uygulama ve mobil kontroller](docs/2026-11-03_harcanabilir-tutar-ve-senaryo-yerel.md)

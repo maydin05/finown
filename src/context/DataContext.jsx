@@ -214,10 +214,12 @@ export const DataProvider = ({ children }) => {
       // Rollback
       setStatusTracker((prev) => ({ ...prev, [key]: currentValue }));
       console.error("Tracker update failed", err);
-      alert(
-        "Durum kaydedilemedi. Önceki durum korundu; lütfen tekrar deneyin.",
-      );
-      throw err;
+      // Hata, işlemi başlatan ekranda satır içi gösterilir (alert kullanılmaz).
+      throw Object.assign(err, {
+        userMessage:
+          err.userMessage ||
+          "Durum kaydedilemedi. Önceki durum korundu; tekrar deneyebilirsin.",
+      });
     }
   };
 

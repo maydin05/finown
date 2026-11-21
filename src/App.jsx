@@ -263,10 +263,10 @@ function AppContent({session,auth,router}) {
   };
 
   const handleSaveSource = async (type) => {
-    if (!sourceForm.title || !sourceForm.amount) {
-      console.log("Validation failed: title or amount missing", sourceForm);
-      return;
-    }
+    if (!sourceForm.title || !sourceForm.amount)
+      throw Object.assign(new Error("Başlık ve tutar gerekli."), {
+        userMessage: "Başlık ve tutar gerekli.",
+      });
 
     try {
       // Prepare payload - ensure amount is number and remove id
@@ -331,7 +331,13 @@ function AppContent({session,auth,router}) {
       closeModal();
     } catch (error) {
       console.error("Error saving source:", error);
-      alert("Kaydetme hatası: " + error.message);
+      throw Object.assign(error, {
+        userMessage:
+          error.userMessage ||
+          "Kaydedilemedi: " +
+            error.message +
+            " Bilgilerini kontrol edip tekrar deneyebilirsin.",
+      });
     }
   };
 
@@ -405,12 +411,11 @@ function AppContent({session,auth,router}) {
           String(amount).trim() === "" ||
           !Number.isFinite(Number(String(amount).replace(",", "."))) ||
           parsedAmount < 0
-        ) {
-          alert(
-            "Geçerli bir ekstre tutarı girin. Borç yoksa 0 girebilirsiniz.",
-          );
-          return;
-        }
+        )
+          throw Object.assign(new Error("Geçersiz ekstre tutarı"), {
+            userMessage:
+              "Geçerli bir ekstre tutarı gir. Borç yoksa 0 yazabilirsin.",
+          });
 
         if (editingItem.isVirtual) {
           // It's a placeholder. We need to CREATE a new payment.
@@ -433,8 +438,11 @@ function AppContent({session,auth,router}) {
         }
       } catch (error) {
         console.error("Error saving card amount:", error);
-        alert("Kaydetme hatası: " + error.message);
-        return;
+        throw Object.assign(error, {
+          userMessage:
+            error.userMessage ||
+            "Ekstre tutarı kaydedilemedi: " + error.message,
+        });
       }
     }
     closeModal();
@@ -660,7 +668,7 @@ function AppContent({session,auth,router}) {
                 closeModal();
               } catch (error) {
                 console.error("Error confirming payment:", error);
-                alert("Ödeme onaylanırken hata oluştu: " + error.message);
+                throw error;
               }
             }}
           />
@@ -684,7 +692,12 @@ function AppContent({session,auth,router}) {
                 closeModal();
               } catch (error) {
                 console.error("Error saving subscription payment:", error);
-                alert("Ödeme kaydedilirken hata oluştu: " + error.message);
+                throw Object.assign(error, {
+                  userMessage:
+                    "Ödeme kaydedilemedi: " +
+                    error.message +
+                    " Tekrar deneyebilirsin.",
+                });
               }
             }}
           />

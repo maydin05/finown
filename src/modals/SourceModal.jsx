@@ -1,5 +1,7 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { FormModal } from "../components/ui/FormModal";
+import { sourceFormErrors } from "../domain/sourceForm";
+
 
 export const SourceModal = ({
   type,
@@ -15,6 +17,22 @@ export const SourceModal = ({
   onClose,
   onSave,
 }) => {
+  const [errors, setErrors] = useState({});
+  const titleInput = useRef(null);
+  const amountInput = useRef(null);
+  const validateAndSave = async () => {
+    const found = sourceFormErrors(form);
+    setErrors(found);
+    const firstInvalid = found.title ? titleInput : found.amount ? amountInput : null;
+    if (firstInvalid) {
+      // Odak, FormModal kaydetme kilidini bıraktıktan sonra verilir.
+      requestAnimationFrame(() => firstInvalid.current?.focus());
+      throw Object.assign(new Error("source form validation"), {
+        userMessage: "Eksik alanları tamamla.",
+      });
+    }
+    await onSave();
+  };
   const isIncome = type === "income";
   const isExpense = type === "expense";
   const isSubscription = type === "subscription";
@@ -25,7 +43,7 @@ export const SourceModal = ({
   return (
     <FormModal
       onClose={onClose}
-      onSave={onSave}
+      onSave={validateAndSave}
       title={editingItem ? `${title} Düzenle` : `${title} Ekle`}
       subtitle={
         editingItem
@@ -80,7 +98,7 @@ export const SourceModal = ({
                   value={effectiveDate}
                   onChange={(e) => setEffectiveDate(e.target.value)}
                 />
-                <p className="text-[11px] text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Eski kaydın bitiş tarihi <b>yeni başlangıç - 1 gün</b> olacak.
                 </p>
               </div>
@@ -116,13 +134,22 @@ export const SourceModal = ({
             </label>
             <input
               id="sourcemodal-field-2"
+              ref={titleInput}
               type="text"
               className="w-full p-3 rounded-xl border border-gray-200"
+              aria-invalid={errors.title ? "true" : undefined}
+              aria-describedby={errors.title ? "sourcemodal-error-title" : undefined}
               value={form.title}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, title: e.target.value }))
-              }
+              onChange={(e) => {
+                setErrors((prev) => ({ ...prev, title: undefined }));
+                setForm((p) => ({ ...p, title: e.target.value }));
+              }}
             />
+            {errors.title && (
+              <p id="sourcemodal-error-title" className="field-error" role="alert">
+                {errors.title}
+              </p>
+            )}
           </div>
 
           {isSubscription && (
@@ -168,14 +195,24 @@ export const SourceModal = ({
             </label>
             <input
               id="sourcemodal-field-3"
+              ref={amountInput}
               type="number"
               step="0.01"
+              inputMode="decimal"
               className="w-full p-3 rounded-xl border border-gray-200"
+              aria-invalid={errors.amount ? "true" : undefined}
+              aria-describedby={errors.amount ? "sourcemodal-error-amount" : undefined}
               value={form.amount}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, amount: e.target.value }))
-              }
+              onChange={(e) => {
+                setErrors((prev) => ({ ...prev, amount: undefined }));
+                setForm((p) => ({ ...p, amount: e.target.value }));
+              }}
             />
+            {errors.amount && (
+              <p id="sourcemodal-error-amount" className="field-error" role="alert">
+                {errors.amount}
+              </p>
+            )}
           </div>
 
           {!isSubscription && (

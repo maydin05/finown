@@ -20,6 +20,7 @@ export default function Incomes({
   const { incomeSources, statusTracker, saveIncomeReceipt,readOnly } = useData();
 
   const [receiptItem, setReceiptItem] = useState(null);
+  const [actionError, setActionError] = useState("");
 
   // 1. Generate items
   const incomes = useViewData(incomeSources, statusTracker, viewDate, "income");
@@ -37,9 +38,15 @@ export default function Incomes({
     incomeTab === "expected" ? !i.isReceived : i.isReceived,
   );
 
-  const handleToggle = (item) => {
+  const handleToggle = async (item) => {
+    setActionError("");
     if (!item.isReceived) { setReceiptItem(item); return; }
-    return saveIncomeReceipt(incomeReceiptInput(item, item.actualAmount ?? item.amount, item.receiptNote || "", false)).then(() => setIncomeTab("expected"));
+    try {
+      await saveIncomeReceipt(incomeReceiptInput(item, item.actualAmount ?? item.amount, item.receiptNote || "", false));
+      setIncomeTab("expected");
+    } catch (error) {
+      setActionError(error.userMessage || "Gelir durumu kaydedilemedi. Tekrar deneyebilirsin.");
+    }
   };
 
   return (
@@ -63,6 +70,7 @@ export default function Incomes({
           { value: "received", label: "Alınan" },
         ]}
       />
+      {actionError && <p className="notice notice-error" role="alert">{actionError}</p>}
       <div className="record-list">
         {filteredList.map((item, idx) => (
           <IncomeItem

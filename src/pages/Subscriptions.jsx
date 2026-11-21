@@ -35,6 +35,7 @@ export default function Subscriptions({
     toggleSubscriptionPaid,
   } = useData();
   const [showArchived, setShowArchived] = useState(false);
+  const [actionError, setActionError] = useState("");
   const [tab, setTab] = useState("pending"); // "pending" | "paid"
 
   const currentYear = viewDate.getFullYear();
@@ -115,11 +116,18 @@ export default function Subscriptions({
     0,
   );
 
-  const handleTogglePaid = (item) => {
+  const handleTogglePaid = async (item) => {
+    setActionError("");
     if (item.isVariable && !item.isPaid) {
       onOpenModal("payment_entry", item);
-    } else {
-      toggleSubscriptionPaid(item.id, currentYear, currentMonth, item.isPaid);
+      return;
+    }
+    try {
+      await toggleSubscriptionPaid(item.id, currentYear, currentMonth, item.isPaid);
+    } catch (error) {
+      setActionError(
+        error.userMessage || "Abonelik ödeme durumu kaydedilemedi. Tekrar deneyebilirsin.",
+      );
     }
   };
 
@@ -172,6 +180,11 @@ export default function Subscriptions({
           },
         ]}
       />
+      {actionError && (
+        <p className="notice notice-error" role="alert">
+          {actionError}
+        </p>
+      )}
       <div className="record-list">
         {displaySubs.map((item, idx) => renderItem(item, idx))}
 

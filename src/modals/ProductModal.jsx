@@ -179,7 +179,7 @@ export const ProductModal = ({
                         ))}
                     </select>
 
-                    <p className="text-[11px] text-gray-500 mt-1">
+                    <p className="text-xs text-gray-500 mt-1">
                       Sanal kart, seçtiğiniz fiziki karta bağlı olarak sadece
                       bilgilendirme amaçlı tutulur.
                     </p>
@@ -354,7 +354,7 @@ export const ProductModal = ({
                 />
               </div>
 
-              <div className="text-[11px] text-gray-500 bg-gray-50 border border-gray-100 rounded-xl p-3">
+              <div className="text-xs text-gray-500 bg-gray-50 border border-gray-100 rounded-xl p-3">
                 Toplam kredi otomatik hesaplanır:{" "}
                 <b>(aylık taksit x taksit sayısı)</b>.<br></br>
                 Tüm yeni taksitler ödeme bekliyor olarak oluşturulur.

@@ -64,6 +64,8 @@ test("source forms keep typing focus, edit scope, subscription fields and access
     .getByRole("button", { name: "Abonelik ekle", exact: true })
     .click();
   const sub = page.getByRole("dialog");
+  // Başlık ve tutar zorunlu: boş form artık kaydedilmez (bkz. ux-basics.spec.js).
+  await sub.getByLabel("Başlık", { exact: true }).fill("Örnek abonelik");
   await sub
     .getByRole("button", { name: "Değişken Fatura", exact: true })
     .click();
@@ -72,6 +74,7 @@ test("source forms keep typing focus, edit scope, subscription fields and access
   await sub
     .getByLabel("Bağlı Kart (Opsiyonel)", { exact: true })
     .selectOption("1");
+  await sub.getByLabel("Beklenen Aylık Tutar (₺)", { exact: true }).fill("180");
   await noOverflow(page);
   await sub.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect(page.getByTestId("saved-data")).toContainText(

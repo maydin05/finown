@@ -26,6 +26,7 @@ export default function Expenses({
 }) {
   const data = useData();
   const [dueFilter, setDueFilter] = useState("all");
+  const [actionError, setActionError] = useState("");
   const {
     payments,
     expenseSources,
@@ -78,6 +79,7 @@ export default function Expenses({
     isSourceExcluded(source, "expense", statusTracker),
   );
   const handleToggle = async (item) => {
+    setActionError("");
     try {
       if (item.recordType === "payment") {
         if (item.isPaid) await editPayment(item.id, { isPaid: false });
@@ -86,8 +88,10 @@ export default function Expenses({
         await toggleTracker(item.trackerKey, item.isPaid);
       }
     } catch (error) {
-      if (item.recordType === "payment")
-        alert("Ödeme durumu kaydedilemedi: " + error.message);
+      setActionError(
+        error.userMessage ||
+          "Ödeme durumu kaydedilemedi. Tekrar deneyebilirsin.",
+      );
     }
   };
 
@@ -183,6 +187,11 @@ export default function Expenses({
             </p>
           )}
         </>
+      )}
+      {actionError && (
+        <p className="notice notice-error" role="alert">
+          {actionError}
+        </p>
       )}
       <div className="record-list">
         {filteredList.map((item, idx) => (
