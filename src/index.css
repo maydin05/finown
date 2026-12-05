@@ -1745,6 +1745,17 @@ body {
 .compact-month-summary > .summary-details { grid-column: 1 / -1; margin-top: 8px; padding-top: 7px; font-size: 12px; }
 .compact-list-page .page-tabs { margin-top: 10px; }
 .compact-list-page .page-tabs > button { padding: 9px 3px; gap: 5px; }
+.tone-payments .page-tabs > button {
+  color: var(--accent);
+  border-radius: 10px 10px 0 0;
+}
+.tone-payments .page-tabs > button:is(:hover, [aria-pressed="true"]) {
+  background: var(--tint);
+}
+.tone-payments .page-tabs > button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .compact-list-page .tab-amount { width: auto; font-size: 12px; }
 .compact-list-page > .notice { margin: 7px 0; padding: 8px 10px; font-size: 12px; line-height: 1.5; }
 .compact-source-warning { margin-top: 7px; padding: 8px 10px; border: 1px solid #ecd6b1; border-radius: 12px; background: #fff5e6; color: #896122; font-size: 12px; }

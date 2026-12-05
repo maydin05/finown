@@ -112,7 +112,7 @@ export default function Expenses({
           setDueFilter("all");
           onThisMonth?.();
         }}
-        label="Bilinen ödemeler"
+        label="Ödenmemiş"
         amount={totalRemaining}
         secondary={[{ label: "Ödenen", amount: totalPaid }]}
       />
@@ -151,8 +151,8 @@ export default function Expenses({
         value={paymentTab}
         onChange={setPaymentTab}
         items={[
-          { value: "pending", label: "Ödenecekler" },
-          { value: "paid", label: "Ödenmişler" },
+          { value: "pending", label: "Ödenmemiş" },
+          { value: "paid", label: "Ödenen", className: "tone-income" },
         ]}
       />
       {paymentTab === "pending" && (

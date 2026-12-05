@@ -64,6 +64,7 @@ export function FilterTabs({ items, value, onChange }) {
       {items.map((item) => (
         <button
           key={item.value}
+          className={item.className}
           aria-pressed={value === item.value}
           onClick={() => onChange(item.value)}
         >

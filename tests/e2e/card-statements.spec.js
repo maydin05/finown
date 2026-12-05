@@ -10,8 +10,8 @@ test('ilk ekstre ayı: Ekim boş satırı yok, üç kayıt aynen kalır; kısmi 
  await page.getByLabel('İlk ekstre ayı',{exact:true}).selectOption('12');await page.getByRole('button',{name:'Kaydet',exact:true}).click();await expect(page.getByTestId('card-start')).toHaveText('2026-12-01');
  // Even before a moved start, an already recorded November payment must remain visible.
  await page.getByRole('button',{name:'Sonraki ay',exact:true}).click();await expect(page.getByRole('button',{name:'Bankkart Gold Troy ayrıntısı',exact:true})).toContainText('₺1.250,00');
- await page.getByRole('button',{name:'Sonraki ay',exact:true}).click();await page.getByRole('button',{name:'Ödenmişler',exact:true}).click();await expect(page.getByRole('button',{name:'Bankkart Gold Troy ayrıntısı',exact:true})).toContainText('₺1.350,00');
- await page.getByRole('button',{name:'Sonraki ay',exact:true}).click();await page.getByRole('button',{name:'Ödenecekler',exact:true}).click();await expect(page.getByRole('button',{name:'Bankkart Gold Troy ayrıntısı',exact:true})).toContainText('₺1.450,00');
+ await page.getByRole('button',{name:'Sonraki ay',exact:true}).click();await page.getByRole('button',{name:'Ödenen',exact:true}).click();await expect(page.getByRole('button',{name:'Bankkart Gold Troy ayrıntısı',exact:true})).toContainText('₺1.350,00');
+ await page.getByRole('button',{name:'Sonraki ay',exact:true}).click();await page.getByRole('button',{name:'Ödenmemiş',exact:true}).click();await expect(page.getByRole('button',{name:'Bankkart Gold Troy ayrıntısı',exact:true})).toContainText('₺1.450,00');
  await page.getByRole('button',{name:'Sonraki ay',exact:true}).click();await expect(page.getByRole('button',{name:'Bankkart Gold Troy ayrıntısı',exact:true})).toContainText('Ekstre bekleniyor');
  for(let i=0;i<4;i++)await page.getByRole('button',{name:'Önceki ay',exact:true}).click();await expect(page.getByRole('button',{name:'Bankkart Gold Troy ayrıntısı',exact:true})).toHaveCount(0);
  await open();await page.getByLabel('İlk ekstre ayı',{exact:true}).selectOption('11');await page.getByRole('button',{name:'Kaydet',exact:true}).click();

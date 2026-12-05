@@ -51,11 +51,20 @@ test("monthly expense page keeps its tabs and rows usable on mobile", async ({
   await expect(
     page.getByRole("heading", { name: "Kasım", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Ödenmişler", exact: true }).click();
+  const summary = page.getByRole("region", { name: "Ödemeler aylık özeti" });
+  const paidTab = page.getByRole("button", { name: "Ödenen", exact: true });
+  const unpaidTab = page.getByRole("button", { name: "Ödenmemiş", exact: true });
+  await expect(summary.getByText("Ödenmemiş", { exact: true })).toBeVisible();
+  await expect(unpaidTab).toHaveAttribute("aria-pressed", "true");
+  await expect(unpaidTab).toHaveCSS("border-bottom-color", "rgb(184, 59, 70)");
+  await expect(paidTab).toHaveCSS("color", "rgb(33, 112, 91)");
+  await paidTab.click();
+  await expect(paidTab).toHaveAttribute("aria-pressed", "true");
+  await expect(paidTab).toHaveCSS("border-bottom-color", "rgb(33, 112, 91)");
   await expect(
     page.getByText("Kayıt bulunamadı.", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Ödenecekler", exact: true }).click();
+  await unpaidTab.click();
   await expect(
     page.getByRole("heading", { name: "Örnek taksit", exact: true }),
   ).toBeVisible();

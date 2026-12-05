@@ -70,9 +70,9 @@ test("one debt keeps its paid history and saves only six replacement installment
   const row = page.getByRole("button", { name: "Örnek elden borç ayrıntısı" });
   await expect(row).toHaveCount(0);
   await page.getByRole("button", { name: "Önceki ay" }).click();
-  await page.getByRole("button", { name: "Ödenmişler", exact: true }).click();
+  await page.getByRole("button", { name: "Ödenen", exact: true }).click();
   await expect(row).toContainText("16.530,00");
-  await page.getByRole("button", { name: "Ödenecekler", exact: true }).click();
+  await page.getByRole("button", { name: "Ödenmemiş", exact: true }).click();
   for (let i = 0; i < 14; i++) {
     await page.getByRole("button", { name: "Sonraki ay" }).click();
     if (i < 7 || i === 13) await expect(row).toHaveCount(0);
