@@ -71,7 +71,9 @@ export function debtPlan(source, data = {}) {
         ? source.date
         : source.startDate || source.date,
     ),
-    last = source.type === "one-time" ? first : calendarDate(source.endDate);
+    last = source.installmentSchedule
+      ? calendarDate(source.installmentSchedule.rows.map(row => row.date).sort().at(-1))
+      : source.type === "one-time" ? first : calendarDate(source.endDate);
   if (!last)
     return {
       source,
@@ -90,7 +92,7 @@ export function debtPlan(source, data = {}) {
       rows: [],
       remaining: null,
     };
-  const owners = legacyOwners({
+  const owners = data.trackerOwners || legacyOwners({
       ...data,
       expenseSources: data.expenseSources || [source],
     }),
@@ -130,6 +132,15 @@ export function debtPlans(data = {}) {
   return (data.expenseSources || [])
     .filter((s) => s.isDebt)
     .map((s) => debtPlan(s, data));
+}
+
+export function preservesRecordedDebtPayments(before, after, data) {
+  const recorded = debtPlan(before, data).rows.filter(row => row.isPaid || row.hasAmbiguousStatus);
+  const updated = new Map(debtPlan(after, data).rows.map(row => [row.trackerKey, row]));
+  return recorded.every(row => {
+    const candidate = updated.get(row.trackerKey);
+    return candidate?.dueDate === row.dueDate && Number(candidate.amount) === Number(row.amount);
+  });
 }
 
 // Calendar filters never mutate records or guess past source payments.

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { FormModal } from "../components/ui/FormModal";
+import { DebtInstallmentFields } from "./DebtInstallmentFields";
 import { sourceFormErrors } from "../domain/sourceForm";
 
 
@@ -38,7 +39,8 @@ export const SourceModal = ({
   const isSubscription = type === "subscription";
 
   const title = isIncome ? "Gelir" : isExpense ? "Gider" : "Abonelik";
-  const canFutureEdit = editingItem && form.type === "recurring";
+  const hasCustomSchedule = isExpense && (form.scheduleDraft || editingItem?.installmentSchedule);
+  const canFutureEdit = editingItem && form.type === "recurring" && !hasCustomSchedule;
 
   return (
     <FormModal
@@ -111,6 +113,7 @@ export const SourceModal = ({
             <input
               type="checkbox"
               checked={!!form.isDebt}
+              disabled={!!hasCustomSchedule}
               onChange={(e) =>
                 setForm((p) => ({ ...p, isDebt: e.target.checked }))
               }
@@ -119,7 +122,7 @@ export const SourceModal = ({
               Elden borç olarak izle
               <small>
                 TL planının kalan tutarı Bankalar ekranında da görünür.
-                Tekrarlayan borç için bitiş tarihi gerekli.
+                Özel takvim kullanılmıyorsa tekrarlayan borç için bitiş tarihi gerekli.
               </small>
             </span>
           </label>
@@ -262,6 +265,7 @@ export const SourceModal = ({
             </button>
             <button
               onClick={() => setForm((p) => ({ ...p, type: "one-time" }))}
+              disabled={!!hasCustomSchedule}
               className={`flex-1 py-2 rounded-xl font-bold border ${
                 form.type === "one-time"
                   ? "bg-gray-900 text-white border-gray-900"
@@ -325,7 +329,9 @@ export const SourceModal = ({
               htmlFor="sourcemodal-field-6"
               className="block text-sm font-medium text-gray-700 mb-1"
             >
-              {isExpense && form.isDebt && form.type === "recurring"
+              {hasCustomSchedule
+                ? "Önceki takvimin bitiş tarihi"
+                : isExpense && form.isDebt && form.type === "recurring"
                 ? "Bitiş Tarihi (Gerekli)"
                 : "Bitiş Tarihi (Opsiyonel)"}
             </label>
@@ -339,6 +345,13 @@ export const SourceModal = ({
               }
             />
           </div>
+
+          {isExpense && form.isDebt && form.type === "recurring" && (
+            <DebtInstallmentFields draft={form.scheduleDraft} onChange={(scheduleDraft) => {
+              setUpdateScope("all");
+              setForm(previous => ({ ...previous, scheduleDraft }));
+            }} />
+          )}
 
           {isSubscription && (
             <>

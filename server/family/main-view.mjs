@@ -6,12 +6,23 @@ const columns={
  products:['id','bankId','type','name','cardType','last4Digits','limit','cutoffDay','paymentDueDay','parentCardId','total','remaining','installment','totalInstallments','startDate','installmentAmount','firstPaymentDate','firstStatementMonth'],
  payments:['id','productId','title','subtitle','amount','dueDate','type','isPaid','isManual'],
  incomeSources:['id','title','amount','type','category','date','startDate','dayOfMonth','endDate','note'],
- expenseSources:['id','title','amount','type','category','date','startDate','dayOfMonth','endDate','note','isDebt'],
+ expenseSources:['id','title','amount','type','category','date','startDate','dayOfMonth','endDate','note','isDebt','installmentSchedule'],
  subscriptionSources:['id','title','amount','type','date','startDate','dayOfMonth','endDate','paymentMethodType','paymentMethodValue','relatedCardId','note','isVariable','billingCycle'],
  incomeReceipts:['id','incomeId','periodYear','periodMonth','dueDate','expectedAmount','actualAmount','isReceived','note'],
  subscriptionPayments:['id','subscriptionId','periodYear','periodMonth','expectedAmount','actualAmount','dueDate','paidDate','isPaid','note'],
 };
-const clean=(table,row)=>Object.fromEntries(columns[table].filter(k=>Object.hasOwn(row,k)).map(k=>[k,row[k]]));
+const clean=(table,row)=>{
+ const result=Object.fromEntries(columns[table].filter(k=>Object.hasOwn(row,k)).map(k=>[k,row[k]]));
+ const schedule=result.installmentSchedule;
+ if(schedule)result.installmentSchedule={
+  from:typeof schedule.from==='string' ? schedule.from : null,
+  rows:Array.isArray(schedule.rows) ? schedule.rows.map(item=>({
+   date:typeof item?.date==='string' ? item.date : null,
+   cents:Number.isSafeInteger(item?.cents) ? item.cents : null,
+  })) : null,
+ };
+ return result;
+};
 export function sharedMainView(data,scope) {
  const selected=new Set(scope),out={readOnly:true,statusTracker:{}};
  for(const table of ['products','payments','incomeSources','expenseSources','subscriptionSources'])out[table]=(data[table] || []).filter(r=>selected.has(`${table}:${r.id}`)).map(r=>clean(table,r));

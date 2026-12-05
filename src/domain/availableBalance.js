@@ -26,6 +26,11 @@ export function balanceBasis(data) {
   // Keep pre-feature snapshots valid when every card's optional start is still unknown.
   const statementStarts=(data.products || []).filter(p=>p.type==='card' && p.firstStatementMonth!=null && p.firstStatementMonth!=='').map(p=>[p.id,p.firstStatementMonth]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
   if(statementStarts.length)state.firstStatementMonths=statementStarts;
+  const installmentSchedules = (data.expenseSources || []).filter(source => source.installmentSchedule)
+    .map(({ id, installmentSchedule: { from, rows } }) => [
+      id, from, (Array.isArray(rows) ? rows : []).map(row => [row?.date, row?.cents]).sort(),
+    ]).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  if (installmentSchedules.length) state.installmentSchedules = installmentSchedules;
   state.trackers = Object.entries(data.statusTracker || {}).sort(([a],[b]) => a.localeCompare(b));
   return JSON.stringify(state);
 }

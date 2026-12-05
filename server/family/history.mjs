@@ -24,7 +24,9 @@ export function sharedHistory(data,scope,today,period='') {
   const details=[d('Planlanan tutar',source.amount,'money'),d('Başlangıç',source.startDate || source.date,'date'),d('Bitiş',source.endDate,'date'),d('Ayın ödeme günü',source.dayOfMonth),d('Tekrar',source.type==='one-time'?'Tek seferlik':cycles[source.billingCycle] || (source.type==='recurring' || kind==='subscription'?'Aylık':'Türü doğrulanmalı')),d('Kategori',source.category),d('Kaynak notu',source.note),d('Kart',productName(source.relatedCardId)),d('Borç kaydı',source.isDebt?'Evet':'Hayır')];
   sources.push({...common,key,date:source.startDate || source.date || null,amount:source.amount ?? null,status:'plan',issue:sourceIssue(source,kind),details});
   const receipts=(kind==='income'?data.incomeReceipts || []:kind==='subscription'?data.subscriptionPayments || []:[]).filter(r=>String(r.incomeId ?? r.subscriptionId)===String(source.id));
-  const dates=[source.type==='one-time'?source.date:source.startDate || source.date,source.endDate || today,...receipts.map(r=>`${r.periodYear}-${String(r.periodMonth).padStart(2,'0')}-01`)];
+  const schedule=kind==='expense' ? source.installmentSchedule : null;
+  const scheduleDates=Array.isArray(schedule?.rows) ? schedule.rows.map(row=>row?.date) : [];
+  const dates=[source.type==='one-time'?source.date:source.startDate || source.date,source.endDate || today,...scheduleDates,...receipts.map(r=>`${r.periodYear}-${String(r.periodMonth).padStart(2,'0')}-01`)];
   for(const k of Object.keys(tracker)) {
    const canonical=k.match(new RegExp(`^${kind}:${source.id}:(\\d{4}):(\\d{1,2})$`));
    const legacy=k.match(new RegExp(`^${source.id}_(\\d{1,2})_(\\d{4})$`));
@@ -48,16 +50,17 @@ export function sharedHistory(data,scope,today,period='') {
    if(!item && saved) {item={...source,dueDate:saved.dueDate,amount:saved.isReceived?saved.actualAmount:saved.expectedAmount ?? source.amount,expectedAmount:saved.expectedAmount,actualAmount:saved.actualAmount,receiptNote:kind==='income'?saved.note:null,note:kind==='subscription'?saved.note:source.note,isReceived:saved.isReceived,isPaid:saved.isPaid,paidDate:saved.paidDate,hasAmbiguousStatus:false};}
    if(!item) {
     const tracked=sourceStatus(kind,source.id,date,tracker,owners),typed=`${kind}:${source.id}:${date.getFullYear()}:${date.getMonth()+1}`,legacy=`${source.id}_${date.getMonth()}_${date.getFullYear()}`;
+    if(typeof schedule?.from==='string' && dateKey(date) >= schedule.from && !tracked.done && !tracked.ambiguous)continue;
     if(Object.hasOwn(tracker,typed) || (Object.hasOwn(tracker,legacy) && owners[source.id]?.includes(kind))) {
      item={dueDate:null,amount:null,isReceived:tracked.done,isPaid:tracked.done,hasAmbiguousStatus:tracked.ambiguous};
     }
    }
    if(!item)continue;
-   const actual=saved?.actualAmount ?? null,expected=saved?.expectedAmount ?? source.amount;
+   const actual=saved?.actualAmount ?? null,planned=schedule && item.dueDate ? item.amount : source.amount,expected=saved?.expectedAmount ?? planned;
    const done=kind==='income'?item.isReceived:item.isPaid;
    const status=item.hasAmbiguousStatus?'uncertain':done?(kind==='income'?'received':'paid'):(kind==='income'?'expected':'unpaid');
    rows.push({...common,issue:!item.dueDate?'Yalnız dönem durumu kayıtlı; asıl tarih ve tutar ayrıca saklanmamış.':null,key:`${key}:${month}`,date:item.dueDate || null,period:month,amount:kind==='subscription' && done && actual!=null?actual:item.amount ?? null,status,
-    details:[d('Dönem',month),d(kind==='income'?'Gelir tarihi':'Ödeme tarihi',item.dueDate,'date'),d('Planlanan tutar',source.amount,'money'),d('Beklenen tutar',expected,'money'),d('Gerçekleşen tutar',actual,'money'),d('Ödendiği tarih',saved?.paidDate,'date'),d('Dönem notu',kind==='income'?item.receiptNote:saved?.note),...details.filter(x=>x.label!=='Planlanan tutar')]
+    details:[d('Dönem',month),d(kind==='income'?'Gelir tarihi':'Ödeme tarihi',item.dueDate,'date'),d('Planlanan tutar',planned,'money'),d('Beklenen tutar',expected,'money'),d('Gerçekleşen tutar',actual,'money'),d('Ödendiği tarih',saved?.paidDate,'date'),d('Dönem notu',kind==='income'?item.receiptNote:saved?.note),...details.filter(x=>x.label!=='Planlanan tutar')]
    });
   }
  }

@@ -97,6 +97,7 @@ const ALLOWED_COLUMNS = {
     "endDate",
     "note",
     "isDebt",
+    "installmentSchedule",
   ],
   subscription_sources: [
     "title",

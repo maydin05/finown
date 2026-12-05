@@ -11,3 +11,25 @@ export const sourceFormErrors = (form) => {
     errors.amount = "Geçerli bir tutar gir (0'dan büyük).";
   return errors;
 };
+
+export function installmentScheduleDraft(schedule) {
+  if (!schedule) return null;
+  return {
+    month: typeof schedule.from === "string" ? schedule.from.slice(0, 7) : "",
+    rows: Array.isArray(schedule.rows)
+      ? schedule.rows.map(row => ({ date: row?.date || "", amount: Number.isSafeInteger(row?.cents) ? (row.cents / 100).toFixed(2) : "" }))
+      : [],
+  };
+}
+
+export function installmentScheduleInput(draft) {
+  if (!draft) return null;
+  return {
+    from: `${draft.month}-01`,
+    rows: draft.rows.map(({ date, amount }) => {
+      const value = String(amount).trim().replace(",", ".");
+      const cents = /^\d+(\.\d{1,2})?$/.test(value) ? Math.round(Number(value) * 100) : 0;
+      return { date, cents };
+    }),
+  };
+}

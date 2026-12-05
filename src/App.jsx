@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { supabase } from "./lib/supabase";
-import { newLoanPlan, debtPlan } from "./domain/plans";
+import { newLoanPlan, debtPlan, preservesRecordedDebtPayments } from "./domain/plans";
+import { installmentScheduleDraft, installmentScheduleInput } from "./domain/sourceForm";
 import { dateKey } from "./domain/finance";
 import AccountDataProvider from "./context/AccountDataProvider";
 import { useData } from "./context/store";
@@ -42,6 +43,8 @@ function AppContent({session,auth,router}) {
     fetchData,
     banks,
     products,
+    expenseSources,
+    trackerOwners,
     statusTracker,
     toggleTracker,
     addBank,
@@ -132,6 +135,8 @@ function AppContent({session,auth,router}) {
     if (readOnly && type !== "best_cards") return;
     const addingDebt = type === "debt";
     if (addingDebt) type = "expense";
+    if (type === "expense" && item?.installmentSchedule)
+      item = expenseSources.find(source => source.id === item.id) || item;
     setEditingItem(item);
     setModalCallback(() => callback);
 
@@ -188,6 +193,9 @@ function AppContent({session,auth,router}) {
         mapped.relatedCardId = item?.relatedCardId || "";
         mapped.billingCycle = item?.billingCycle || "monthly";
         mapped.isVariable = item?.isVariable || false;
+      }
+      if (type === "expense" && item?.installmentSchedule) {
+        mapped.scheduleDraft = installmentScheduleDraft(item.installmentSchedule);
       }
 
       setSourceForm(mapped);
@@ -271,11 +279,17 @@ function AppContent({session,auth,router}) {
     try {
       // Prepare payload - ensure amount is number and remove id
       // eslint-disable-next-line no-unused-vars
-      const { id: formId, ...formWithoutId } = sourceForm;
+      const { id: formId, scheduleDraft, ...formWithoutId } = sourceForm;
       const payload = {
         ...formWithoutId,
         amount: parseFloat(String(sourceForm.amount).replace(",", ".")) || 0,
       };
+      if (type === "expense" && (scheduleDraft || editingItem?.installmentSchedule)) {
+        payload.installmentSchedule = installmentScheduleInput(scheduleDraft);
+        if (updateScope === "future" || !payload.isDebt || payload.type !== "recurring") {
+          throw new Error("Özel takvimi düzenlemek için tekrarlanan borç planını kullan.");
+        }
+      }
 
       // For subscriptions, sync startDate and dayOfMonth from the date field
       if (type === "subscription" && payload.date) {
@@ -287,14 +301,19 @@ function AppContent({session,auth,router}) {
       }
 
       if (type === "expense" && payload.isDebt) {
+        const candidate = { ...payload, id: editingItem?.id ?? "new" };
         const plan = debtPlan(
-          { ...payload, id: editingItem?.id ?? "new" },
+          candidate,
           { expenseSources: [payload], statusTracker: {} },
         );
         if (plan.error || !plan.rows.length)
           throw new Error(
             plan.error || "Borç planında en az bir ödeme gerekli.",
           );
+        if (editingItem && Object.hasOwn(payload, "installmentSchedule") &&
+          !preservesRecordedDebtPayments(editingItem, candidate, { expenseSources, statusTracker, trackerOwners })) {
+          throw new Error("Daha önce ödenen veya durumu doğrulanacak taksitlerin tarihini ve tutarını koru.");
+        }
       }
 
       if (editingItem) {

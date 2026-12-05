@@ -54,6 +54,23 @@ export function isSourceExcluded(source, type, tracker = {}) {
     return type === 'expense' && !!tracker[`expense_excluded:${source.id}`];
 }
 
+function validInstallmentSchedule(source, start) {
+    const { from, rows } = source.installmentSchedule;
+    if (!source.isDebt || source.type !== 'recurring' || typeof from !== 'string' || !calendarDate(from) || !/^\d{4}-\d{2}-01$/.test(from)
+        || from < dateKey(start).slice(0, 7) + '-01' || !Array.isArray(rows) || !rows.length || rows.length > 600) return false;
+    const months = new Set();
+    let total = 0;
+    for (const row of rows) {
+        if (!row || !calendarDate(row.date) || dateKey(row.date) !== row.date || row.date < from || row.date < dateKey(start)
+            || !Number.isSafeInteger(row.cents) || row.cents <= 0) return false;
+        const month = row.date.slice(0, 7);
+        if (months.has(month)) return false;
+        months.add(month);
+        total += row.cents;
+    }
+    return Number.isSafeInteger(total);
+}
+
 export function sourceIssue(source, type) {
     if (type !== 'subscription' && !['recurring', 'one-time'].includes(source.type)) return 'Tekrarlama türü doğrulanmalı';
     const start = source.type === 'one-time' ? source.date : (source.startDate || source.date);
@@ -63,12 +80,15 @@ export function sourceIssue(source, type) {
     if (source.dayOfMonth && (!Number.isInteger(Number(source.dayOfMonth)) || Number(source.dayOfMonth) < 1 || Number(source.dayOfMonth) > 31)) return 'Ödeme günü geçersiz';
     if (type === 'subscription' && source.billingCycle && !cycleMonths[source.billingCycle]) return 'Abonelik dönemi doğrulanmalı';
     if (source.amount == null || !Number.isFinite(Number(source.amount)) || Number(source.amount) < 0) return 'Tutar doğrulanmalı';
+    if (type === 'expense' && source.installmentSchedule != null && !validInstallmentSchedule(source, start))
+        return 'Özel takvim için başlangıç ayını, pozitif tutarları ve her ayda tek vade olduğunu doğrula.';
     return null;
 }
 
 export function sourceItems(sources, tracker, viewDate, type, subscriptionPayments = [], owners = {}, incomeReceipts = []) {
     const year = viewDate.getFullYear();
     const month = viewDate.getMonth();
+    const viewedMonth = dateKey(monthDate(year, month, 1));
     const items = [];
     for (const source of sources || []) {
         if (isSourceExcluded(source, type, tracker)) continue;
@@ -76,11 +96,15 @@ export function sourceItems(sources, tracker, viewDate, type, subscriptionPaymen
         const start = calendarDate(source.type === 'one-time' ? source.date : (source.startDate || source.date));
         const oneTime = source.type === 'one-time';
         const end = !oneTime && source.endDate ? calendarDate(source.endDate) : null;
-        const dueDate = oneTime ? start : monthDate(year, month, source.dayOfMonth || start.getDate());
+        const schedule = type === 'expense' ? source.installmentSchedule : null;
+        const usesCustomSchedule = schedule && viewedMonth >= schedule.from;
+        const installment = usesCustomSchedule ? schedule.rows.find(row => row.date.startsWith(viewedMonth.slice(0, 7))) : null;
+        if (usesCustomSchedule && !installment) continue;
+        const dueDate = installment ? calendarDate(installment.date) : oneTime ? start : monthDate(year, month, source.dayOfMonth || start.getDate());
         const monthsSinceStart = (year - start.getFullYear()) * 12 + month - start.getMonth();
         const interval = type === 'subscription' ? (cycleMonths[source.billingCycle] || 1) : 1;
         const scheduled = dueDate.getFullYear() === year && dueDate.getMonth() === month
-            && dueDate >= start && (!end || dueDate <= end)
+            && dueDate >= start && (installment || !end || dueDate <= end)
             && (oneTime || (monthsSinceStart >= 0 && monthsSinceStart % interval === 0));
         const payment = type === 'subscription' ? subscriptionPayments.find(p => String(p.subscriptionId) === String(source.id) && Number(p.periodYear) === year && Number(p.periodMonth) === month + 1) : null;
         const receipt = type === 'income' ? incomeReceipts.find(r => String(r.incomeId) === String(source.id) && Number(r.periodYear) === year && Number(r.periodMonth) === month + 1) : null;
@@ -88,7 +112,7 @@ export function sourceItems(sources, tracker, viewDate, type, subscriptionPaymen
         if (!scheduled && !payment && !receipt) continue;
         const status = sourceStatus(type, source.id, viewDate, tracker || {}, owners);
         const item = {
-            ...source, recordType: type, trackerKey: status.key,
+            ...source, amount: installment ? installment.cents / 100 : source.amount, recordType: type, trackerKey: status.key,
             dueDate: dateKey(payment?.dueDate || receipt?.dueDate || dueDate), date: dateKey(payment?.dueDate || receipt?.dueDate || dueDate),
             _originalDate: source.startDate || source.date,
             isPaid: status.done, isReceived: status.done, hasAmbiguousStatus: status.ambiguous,
