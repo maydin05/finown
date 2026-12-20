@@ -7,6 +7,7 @@ import {
   legacyOwners,
   isSourceExcluded,
   paymentItemsForMonth,
+  scheduledPayment,
 } from "./finance.js";
 
 export function newLoanPlan(product) {
@@ -169,7 +170,7 @@ export function duePayments(data, monthItems, filter, today = new Date()) {
     );
   // Recorded payments can be overdue across older months. Recurring arrears are not invented.
   const rows = [
-    ...(data.payments || []).map((p) => ({
+    ...(data.payments || []).map(p => scheduledPayment(p, data.products)).map((p) => ({
       ...p,
       recordType: "payment",
       dueDate: dateKey(p.dueDate || p.date),

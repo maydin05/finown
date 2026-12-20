@@ -150,10 +150,21 @@ export function isStatementCard(product) {
     return product.type === 'card' && product.cardType !== 'virtual' && !product.parentCardId;
 }
 
+// Unpaid card statements follow the card calendar. The statement's month stays fixed;
+// paid history and source records are immutable. Month-end days clamp safely.
+export function scheduledPayment(payment, products = []) {
+    const original = calendarDate(payment.dueDate || payment.date);
+    const card = products.find(p => String(p.id) === String(payment.productId));
+    const day = Number(card?.paymentDueDay);
+    if (payment.isPaid || payment.type !== 'card' || !original || !card || !isStatementCard(card)
+        || !Number.isInteger(day) || day < 1 || day > 31) return payment;
+    return { ...payment, dueDate: dateKey(monthDate(original.getFullYear(), original.getMonth(), day)), inheritsCardDate: true };
+}
+
 export function paymentItemsForMonth(payments = [], products = [], viewDate) {
     const year = viewDate.getFullYear();
     const month = viewDate.getMonth();
-    const items = payments.filter(payment => {
+    const items = payments.map(payment => scheduledPayment(payment, products)).filter(payment => {
         const date = calendarDate(payment.dueDate || payment.date);
         return date?.getFullYear() === year && date?.getMonth() === month;
     }).map(payment => ({ ...payment, recordType: 'payment', dueDate: dateKey(payment.dueDate || payment.date), needsCardAmount: payment.type === 'card' && payment.amount == null }));
@@ -165,7 +176,7 @@ export function paymentItemsForMonth(payments = [], products = [], viewDate) {
             id: `virtual_${card.id}`, productId: card.id, title: card.name,
             subtitle: 'Kredi Kartı Ekstresi', recordType: 'payment', type: 'card',
             amount: null, dueDate: dateKey(monthDate(year, month, card.paymentDueDay)),
-            isPaid: false, isManual: true, isVirtual: true, needsCardAmount: true,
+            isPaid: false, isManual: true, isVirtual: true, needsCardAmount: true, inheritsCardDate: true,
         });
     }
     return items;
@@ -208,7 +219,7 @@ export function cashFlow(data, today = new Date(), days = 7) {
         ...((data.payments || []).filter(payment => !payment.isPaid && (!calendarDate(payment.dueDate || payment.date) || payment.amount == null))),
     ];
     // Historical unpaid rows are shown separately; do not invent years of recurring arrears.
-    const overdue = (data.payments || []).filter(payment => !payment.isPaid && calendarDate(payment.dueDate || payment.date) && calendarDate(payment.dueDate || payment.date) < start);
+    const overdue = (data.payments || []).map(payment => scheduledPayment(payment, data.products)).filter(payment => !payment.isPaid && calendarDate(payment.dueDate || payment.date) && calendarDate(payment.dueDate || payment.date) < start);
     const ambiguous = upcoming.filter(item => item.hasAmbiguousStatus).length;
     const unlinkedCardSubscriptions = upcoming.filter(item => {
         if (item.direction !== 'card') return false;

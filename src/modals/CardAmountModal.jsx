@@ -36,8 +36,11 @@ export const CardAmountModal = ({ target, onClose, onSave }) => {
             id="statement-date"
             type="date"
             value={dueDate}
+            readOnly={!!target?.inheritsCardDate}
+            aria-describedby={target?.inheritsCardDate ? "card-date-help" : undefined}
             onChange={(e) => setDueDate(e.target.value)}
           />
+          {target?.inheritsCardDate && <p id="card-date-help" className="field-help">Son ödeme tarihi kart ayarlarından alınır. Günü değiştirmek için Bankalar sayfasından kartı düzenle.</p>}
         </div>
       </div>
     </FormModal>

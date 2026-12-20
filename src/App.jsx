@@ -682,7 +682,7 @@ function AppContent({session,auth,router}) {
                     payment;
                   await upsertPayment({ ...payload, isPaid: true });
                 } else {
-                  await editPayment(payment.id, { isPaid: true });
+                  await editPayment(payment.id, { isPaid: true, ...(payment.inheritsCardDate ? { dueDate: payment.dueDate } : {}) });
                 }
                 closeModal();
               } catch (error) {
