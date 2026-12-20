@@ -35,3 +35,12 @@
 ## Geri dönüş
 
 Uygulama yayını önceki sürüme geri alınabilir. Yeni nullable alanlar ve işlem geçmişi silinmez; koruma trigger'ı aktif tarihli kayıtların eski istemciyle yanlışlıkla ezilmesini engeller.
+
+## Yayın ve canlı kabul
+
+- `maydin05/finown` üretim kodu: `d2abd72bbc7d6a4fda4a5d4a79b704547f808955`.
+- Netlify yayını `6b276a9d83f86df2b350c42b`, durum `ready`; yayın zamanı 20 Aralık 2026 08:42 Türkiye.
+- Gerçek açık hesapta Ödemeler → kart ayrıntısı → Kart ödeme ve ekstre formu 320/375/430 pikselde açıldı. Ödeme tutarı/tarihi, asgari, gerçek ekstre tutarı/kesimi, doğrulama kutusu ve kaydet/vazgeç yerleşimi kontrol edildi. Yatay taşma yoktu; form Vazgeç ile kapatıldı, hiçbir veri kaydedilmedi.
+- Ek olarak 6 oturumsuz canlı mobil giriş/rota smoke testi geçti.
+- Yayın sonrası 10 finans tablosunun mevcut kayıtları tekrar karşılaştırıldı ve aynı bulundu; yeni metadata alanları eski kayıtlarda boş kaldı. Anonim RPC çalıştırma izni yok, oturumlu çağrı izni ve sunucu sahiplik denetimi mevcut.
+- Gerçek hesapta ödeme/devir/iptal işlemi yapılmadı; bunların mutasyon kanıtı sentetik PostgreSQL ve mobil önizleme testleridir.
