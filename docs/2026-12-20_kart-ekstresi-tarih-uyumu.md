@@ -16,3 +16,10 @@
 - 105 birim testi geçti; 320/375/430 pikselde tarih uyumu ve ilk ekstre ayı senaryolarının toplam 9 mobil testi geçti. Üretim build'i geçti; değişen alan dosyalarında ESLint geçti.
 - Önceki yayına geri dönüş, bu değişikliğin revert edilerek yeniden yayınlanmasıdır.
 - Kısmi/asgari ödeme isteği bu tarih düzeltmesi yayınına dahil değildir; ayrıca ele alınacaktır.
+
+## Yayın sonucu
+
+- Kod `maydin05/finown` deposunun `main` dalına gönderildi; uzak ref geri okunarak doğrulandı.
+- Netlify otomatik yayını hesap kredi kullanımı aşıldığı için atladı: `Skipped due to account credit usage exceeded`.
+- Canlı önceki yayında kaldı. Yeni davranışın canlı hesap/mobil kabulü yapılamadı; yerel mobil kanıt canlı kabulü sayılmaz.
+- Kota veya faturalandırma ayarı değiştirilmedi. Yeniden yayın için Netlify hesap kotası engeli giderilmeli.
