@@ -19,7 +19,7 @@ test('actual next statement confirmation and rollover forwards post-cutoff payme
  await open();await expect(page.getByRole('region',{name:'Önceki borcu eşleştir'})).toContainText('₺8.000,00');await page.getByLabel('Bankanın bu ekstresi önceki kalan borcu içeriyor',{exact:true}).check();await page.getByRole('button',{name:'Borcu bu ekstreye bağla',exact:true}).click();
  await expect(page.getByRole('button',{name:'Yeni ekstre ayrıntısı',exact:true})).toContainText('₺4.000,00');
  const [source,target]=JSON.parse(await page.getByTestId('records').textContent());expect(source).toMatchObject({amount:10000,paidAmount:2000,rolloverTargetId:3,rolloverAmount:8000,isPaid:false});expect(target).toMatchObject({amount:12000,paidAmount:8000,isPaid:false});expect(source.cardPaymentHistory[1].paidOn).toBe(target.cardPaymentHistory[0].paidOn);
- await page.getByRole('button',{name:'Önceki ay',exact:true}).click();await expect(page.getByText('Sonraki ekstreye devredildi',{exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.getByRole('button',{name:'Önceki ay',exact:true}).click();await expect(page.getByText('Devredildi',{exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('shared read-only view has no payment mutation actions',async({page})=>{
  await page.goto('/tests/card-partial-preview.html?readonly');await page.getByRole('button',{name:'Örnek ekstre ayrıntısı',exact:true}).click();await expect(page.getByRole('button',{name:'Kısmi / asgari ödeme gir',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Ödendi olarak işaretle',exact:true})).toHaveCount(0);

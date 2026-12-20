@@ -13,7 +13,9 @@ export function RecordRow({
   status,
   unknown = false,
   detail,
-  summary,
+  compact = false,
+  statusTone = "neutral",
+  amountLabel,
   actions = [],
   onEnterAmount,
   visual,
@@ -42,7 +44,7 @@ export function RecordRow({
     }
   };
   return (
-    <div className="movement-row record-row">
+    <div className={`movement-row record-row ${compact ? "payment-row" : ""}`}>
       <button
         className="movement-main"
         aria-label={`${title} ayrıntısı`}
@@ -54,10 +56,11 @@ export function RecordRow({
         </span>}
         <span className="movement-copy">
           <h3>{title}</h3>
-          <span>{bankName && <b className="payment-bank-name">{bankName} · </b>}{meta}</span>
-          {status && <span className="record-status">{status}</span>}
+          <span>{bankName && <b className="payment-bank-name">{compact ? bankName.replace(/\s+(?:Bankası|Bank)$/u, "") : bankName} · </b>}{meta}</span>
+          {status && <span className={`record-status status-${statusTone}`}>{status}</span>}
         </span>
         <span className={`movement-amount ${income ? "income" : ""}`}>
+          {amountLabel && !unknown && <small className="movement-amount-label">{amountLabel}</small>}
           {unknown ? (
             <span className="unknown-amount">Ekstre tutarı girilmedi</span>
           ) : (
@@ -65,7 +68,6 @@ export function RecordRow({
           )}
         </span>
       </button>
-      {summary && <div className="record-summary">{summary}</div>}
       {!readOnly && unknown && onEnterAmount && (
         <button className="inline-action" onClick={onEnterAmount}>
           Ekstre tutarı gir <Icon name="arrow-right" size={13} />

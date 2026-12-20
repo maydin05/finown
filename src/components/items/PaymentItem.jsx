@@ -4,7 +4,7 @@ import {paymentBank} from "../../domain/bankIdentity";
 import BankMark from "../ui/BankMark";
 import React from "react";
 import { RecordRow } from "./RecordRow";
-import { formatDateTR, getDaysDifference, formatMoneyTR } from "../../utils";
+import { getDaysDifference, formatMoneyTR } from "../../utils";
 
 export const PaymentItem = ({
   item,
@@ -21,9 +21,9 @@ export const PaymentItem = ({
   const status = item.isPaid
     ? "Ödendi"
     : progress?.transferred
-      ? "Sonraki ekstreye devredildi"
+      ? "Devredildi"
     : progress?.partial
-      ? progress.minimumMet ? progress.minimumLate ? "Asgari geç karşılandı · Kısmi ödeme" : "Asgari karşılandı · Kısmi ödeme" : "Kısmi ödeme"
+      ? progress.minimumMet ? progress.minimumLate ? "Asgari geç ödendi" : "Asgari ödendi" : "Kısmi ödeme"
     : item.needsCardAmount
       ? "Ekstre bekleniyor"
       : diff < 0
@@ -39,7 +39,7 @@ export const PaymentItem = ({
       amount={item.amount}
       bankName={bank?.name}
       visual={bank ? <BankMark bank={bank} fallback={item.type==="card" ? "credit-card" : "landmark"}/> : undefined}
-      meta={formatDateTR(item.dueDate)}
+      meta={new Date(item.dueDate).toLocaleDateString("tr-TR",{day:"numeric",month:"short"})}
       icon={
         item.type === "card"
           ? "credit-card"
@@ -54,9 +54,17 @@ export const PaymentItem = ({
           ? () => (onCardNeedAmount || onEdit)?.(item)
           : undefined
       }
-      summary={progress && !item.needsCardAmount && <><span>Ekstre ₺{formatMoneyTR(progress.total)} · Ödenen ₺{formatMoneyTR(progress.paid)} (%{progress.paidPercent})</span><span>{progress.transferred ? `Devredilen ₺${formatMoneyTR(item.rolloverAmount)}` : progress.minimum==null ? 'Asgari tutar doğrulanmalı' : `${progress.estimated ? 'Tahmini asgari' : 'Asgari'}${progress.estimated && progress.rate!=null ? ` %${progress.rate}` : ''}: ₺${formatMoneyTR(progress.minimum)} · Asgariye kalan ₺${formatMoneyTR(progress.minimumRemaining)}`}</span>{!item.isPaid && <strong>Kalan borç ₺{formatMoneyTR(progress.remaining)}</strong>}</>}
+      compact
+      amountLabel={progress?.partial && !progress.transferred ? "Kalan" : undefined}
+      statusTone={item.isPaid ? "paid" : progress?.transferred ? "neutral" : progress?.partial ? progress.minimumMet && !progress.minimumLate ? "paid" : "partial" : item.needsCardAmount ? "warning" : diff<0 ? "danger" : diff<=3 ? "warning" : "neutral"}
       detail={
         <>
+          {progress && !item.needsCardAmount && <dl className="payment-detail-grid">
+            <div><dt>Ekstre toplamı</dt><dd>₺{formatMoneyTR(progress.total)}</dd></div>
+            <div><dt>Ödenen · %{progress.paidPercent}</dt><dd>₺{formatMoneyTR(progress.paid)}</dd></div>
+            <div><dt>{progress.estimated ? 'Tahmini asgari' : 'Bankanın asgarisi'}{progress.estimated && progress.rate!=null ? ` · %${progress.rate}` : ''}</dt><dd>{progress.minimum==null ? 'Doğrulanmalı' : `₺${formatMoneyTR(progress.minimum)}`}</dd></div>
+            <div><dt>{progress.transferred ? 'Devredilen' : 'Asgariye kalan'}</dt><dd>{progress.transferred ? `₺${formatMoneyTR(item.rolloverAmount)}` : progress.minimumRemaining==null ? 'Doğrulanmalı' : `₺${formatMoneyTR(progress.minimumRemaining)}`}</dd></div>
+          </dl>}
           {item.note && <p>{item.note}</p>}
           {item.hasAmbiguousStatus && <p>Eski ödeme durumu doğrulanmalı.</p>}
         </>
