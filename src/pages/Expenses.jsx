@@ -1,3 +1,4 @@
+import {cardPaidForMonth} from '../domain/cardPayments';
 import { MonthHeader, FilterTabs } from "../components/ui/MonthHeader";
 import React, { useMemo, useState } from "react";
 import { useData } from "../context/store";
@@ -61,8 +62,8 @@ export default function Expenses({
     .filter((i) => !i.isPaid)
     .reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
   const totalPaid = allItems
-    .filter((i) => i.isPaid)
-    .reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
+    .filter((i) => i.isPaid && !i.ledgerManaged)
+    .reduce((acc, curr) => acc + Number(curr.amount || 0), 0) + allItems.filter(item => item.type === "card" && !item.isPaid && !item.ledgerManaged).reduce((sum,item) => sum + Number(item.paidAmount || 0),0) + cardPaidForMonth(payments,viewDate);
 
   // 5. Filter for Tab
   const filteredList =
@@ -216,6 +217,7 @@ export default function Expenses({
                   }
                 : null
             }
+            onPartialPayment={(row) => onOpenModal("card_partial",row)}
             onCardNeedAmount={(row) => onOpenModal("card_amount", row)}
           />
         ))}

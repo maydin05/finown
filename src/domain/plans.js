@@ -192,7 +192,7 @@ export function duePayments(data, monthItems, filter, today = new Date()) {
   return unique
     .filter((r) => {
       const date = calendarDate(r.dueDate);
-      if (!date || r.isPaid) return false;
+      if (!date || r.isPaid || r.rolloverTargetId) return false;
       return filter === "overdue"
         ? date < start
         : filter === "today"

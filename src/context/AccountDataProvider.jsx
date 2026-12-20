@@ -6,7 +6,7 @@ import {familyAuth} from '../family/authClient';
 import {legacyOwners} from '../domain/finance';
 
 const denyWrite=()=>{throw new Error('Bu ortak görünüm salt okunur. Kayıtları yalnız bütçe sahibi değiştirebilir.');};
-const mutations=['saveAvailableBalance','saveIncomeReceipt','addBank','editBank','removeBank','addProduct','editProduct','removeProduct','addPayment','editPayment','removePayment','upsertPayment','addPaymentsBulk','cleanPaymentsForProduct','addSource','updateSource','deleteSource','toggleTracker','saveSubscriptionPayment','markSubscriptionPaid','toggleSubscriptionPaid'];
+const mutations=['saveAvailableBalance','saveIncomeReceipt','saveCardPaymentProgress','addBank','editBank','removeBank','addProduct','editProduct','removeProduct','addPayment','editPayment','removePayment','upsertPayment','addPaymentsBulk','cleanPaymentsForProduct','addSource','updateSource','deleteSource','toggleTracker','saveSubscriptionPayment','markSubscriptionPaid','toggleSubscriptionPaid'];
 const guards=Object.fromEntries(mutations.map(name=>[name,denyWrite]));
 function SharedDataProvider({id,children}) {
  const [state,setState]=useState({data:null,error:null});

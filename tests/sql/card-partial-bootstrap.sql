@@ -1,0 +1,3 @@
+insert into products(id,user_id,bank_id,type,name) values(1,'11111111-1111-4111-8111-111111111111',1,'card','Fixture card'),(2,'22222222-2222-4222-8222-222222222222',2,'card','Other card');
+insert into payments(id,user_id,product_id,title,type,amount,due_date,is_paid) values(1,'11111111-1111-4111-8111-111111111111',1,'Partial fixture','card',10000,'2026-12-28',false),(2,'11111111-1111-4111-8111-111111111111',1,'Paid history','card',123,'2026-11-16',true),(3,'22222222-2222-4222-8222-222222222222',2,'Other owner','card',500,'2026-12-28',false);
+create temp table protected_before as select id,to_jsonb(p) as row from payments p;

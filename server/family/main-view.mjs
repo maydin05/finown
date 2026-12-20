@@ -4,7 +4,7 @@ import {legacyOwners} from '../../src/domain/finance.js';
 const columns={
  banks:['id','name','color'],
  products:['id','bankId','type','name','cardType','last4Digits','limit','cutoffDay','paymentDueDay','parentCardId','total','remaining','installment','totalInstallments','startDate','installmentAmount','firstPaymentDate','firstStatementMonth'],
- payments:['id','productId','title','subtitle','amount','dueDate','type','isPaid','isManual'],
+ payments:['id','productId','title','subtitle','amount','dueDate','type','isPaid','isManual','paidAmount','minimumAmount','cardPaymentHistory','statementCutoffDate','statementConfirmed','rolloverTargetId','rolloverAmount','rolloverCutoffInclusive'],
  incomeSources:['id','title','amount','type','category','date','startDate','dayOfMonth','endDate','note'],
  expenseSources:['id','title','amount','type','category','date','startDate','dayOfMonth','endDate','note','isDebt','installmentSchedule'],
  subscriptionSources:['id','title','amount','type','date','startDate','dayOfMonth','endDate','paymentMethodType','paymentMethodValue','relatedCardId','note','isVariable','billingCycle'],
@@ -13,6 +13,7 @@ const columns={
 };
 const clean=(table,row)=>{
  const result=Object.fromEntries(columns[table].filter(k=>Object.hasOwn(row,k)).map(k=>[k,row[k]]));
+ if(Array.isArray(result.cardPaymentHistory))result.cardPaymentHistory=result.cardPaymentHistory.map(e=>Object.fromEntries(['id','amount','paidOn','voidedAt','forwardedTo','originPaymentId'].filter(k=>Object.hasOwn(e,k)).map(k=>[k,e[k]])));
  const schedule=result.installmentSchedule;
  if(schedule)result.installmentSchedule={
   from:typeof schedule.from==='string' ? schedule.from : null,
@@ -28,7 +29,7 @@ export function sharedMainView(data,scope) {
  for(const table of ['products','payments','incomeSources','expenseSources','subscriptionSources'])out[table]=(data[table] || []).filter(r=>selected.has(`${table}:${r.id}`)).map(r=>clean(table,r));
  const hasProduct=id=>out.products.some(p=>String(p.id)===String(id));
  for(const product of out.products)if(!hasProduct(product.parentCardId))product.parentCardId=null;
- for(const payment of out.payments)if(!hasProduct(payment.productId))payment.productId=null;
+ for(const payment of out.payments){if(!hasProduct(payment.productId))payment.productId=null;if(payment.rolloverTargetId && !out.payments.some(p=>String(p.id)===String(payment.rolloverTargetId))){payment.rolloverTargetId='unshared-statement';}}
  for(const source of out.subscriptionSources)if(!hasProduct(source.relatedCardId))source.relatedCardId=source.relatedCardId ? 'unshared-card' : null;
  const bankIds=new Set(out.products.map(p=>String(p.bankId)));
  // Bank labels are dependencies of selected products/subscriptions, never an extra bank list.
@@ -48,6 +49,7 @@ export function sharedMainView(data,scope) {
    else out.statusTracker[`ambiguous:${canonical}`]=true;
   }
  }
+ for(const p of out.payments)for(const e of p.cardPaymentHistory || [])if(e.forwardedTo && !out.payments.some(row=>String(row.id)===String(e.forwardedTo)))e.forwardedTo='unshared-statement';
  out.availableBalance=null;
  return out;
 }

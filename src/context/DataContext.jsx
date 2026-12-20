@@ -142,6 +142,11 @@ export const DataProvider = ({ children }) => {
     setPayments((prev) => prev.map((p) => (p.id === id ? updated : p)));
     return updated;
   };
+  const saveCardPaymentProgress = async (payment, input) => {
+    const saved = await api.saveCardPaymentProgress(payment, input);
+    await fetchData();
+    return saved;
+  };
   const removePayment = async (id) => {
     await api.deletePayment(id);
     setPayments((prev) => prev.filter((p) => p.id !== id));
@@ -381,7 +386,7 @@ export const DataProvider = ({ children }) => {
     editProduct,
     removeProduct,
     addPayment,
-    editPayment,
+    editPayment, saveCardPaymentProgress,
     removePayment,
     upsertPayment,
     addPaymentsBulk,

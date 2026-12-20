@@ -340,6 +340,16 @@ export const upsertSubscriptionPayment = async (item) => {
 export const createPayment = (item) => insertItem("payments", item);
 export const updatePayment = (id, updates) =>
   updateItem("payments", id, updates);
+export const saveCardPaymentProgress = async (payment, input) => {
+  const user = await getUser();
+  const { data, error } = await supabase.rpc("card_statement_action", {
+    p_id: payment.id, p_action: input.action || "pay", p_payload: input.payload || {},
+    p_request_id: input.requestId, p_expected_amount: payment.statementAmount ?? payment.amount,
+    p_expected_paid: payment.paidAmount ?? (payment.isPaid ? (payment.statementAmount ?? payment.amount) : 0), p_expected_user_id: user.id,
+  });
+  if (error) throw Object.assign(error, {userMessage: error.message || "Kart işlemi kaydedilemedi; verileri yenileyip tekrar dene."});
+  return keysToCamel(data);
+};
 export const deletePayment = (id) => deleteItem("payments", id);
 // Special bulk insert for loan installments
 export const createPaymentsBulk = async (items) => {

@@ -15,8 +15,8 @@ test('card day controls monthly list, overdue filters and cash flow without muta
  assert.equal(JSON.stringify(data),before);
 });
 test('paid history and non-card dates stay authoritative; missing/invalid cards never invent dates',()=>{
- for(const payment of [{...row,isPaid:true},{...row,type:'loan'}])assert.equal(scheduledPayment(payment,[card]),payment);
- for(const products of [[],[{...card,paymentDueDay:null}],[{...card,paymentDueDay:32}],[{...card,cardType:'virtual'}]])assert.equal(scheduledPayment(row,products),row);
+ for(const payment of [{...row,isPaid:true},{...row,type:'loan'}])for(const key of ["dueDate","amount","isPaid"])assert.equal(scheduledPayment(payment,[card])[key],payment[key]);
+ for(const products of [[],[{...card,paymentDueDay:null}],[{...card,paymentDueDay:32}],[{...card,cardType:'virtual'}]])assert.equal(scheduledPayment(row,products).dueDate,row.dueDate);
  assert.equal(scheduledPayment({...row,dueDate:'invalid'},[card]).dueDate,'invalid');
 });
 test('day changes, month ends and year boundaries preserve installment month and amount',()=>{

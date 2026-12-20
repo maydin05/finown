@@ -31,6 +31,8 @@ export function balanceBasis(data) {
       id, from, (Array.isArray(rows) ? rows : []).map(row => [row?.date, row?.cents]).sort(),
     ]).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
   if (installmentSchedules.length) state.installmentSchedules = installmentSchedules;
+  const cardProgress=(data.payments || []).filter(p=>p.type==='card' && (p.paidAmount!=null || p.minimumAmount!=null || p.cardPaymentHistory!=null || p.rolloverTargetId!=null || p.statementConfirmed)).map(p=>[p.id,p.paidAmount ?? null,p.minimumAmount ?? null,p.cardPaymentHistory ?? null,p.rolloverTargetId ?? null,p.rolloverAmount ?? null,p.statementCutoffDate ?? null,p.statementConfirmed ?? null]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+  if(cardProgress.length)state.cardPaymentProgress=cardProgress;
   state.trackers = Object.entries(data.statusTracker || {}).sort(([a],[b]) => a.localeCompare(b));
   return JSON.stringify(state);
 }

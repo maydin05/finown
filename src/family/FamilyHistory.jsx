@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 const money=value=>value==null?'Tutar kaydı yok':new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(value);
 const date=value=>{if(!value)return 'Tarih kaydı yok';const parsed=new Date(value+'T12:00:00');return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(parsed.getTime())?new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',year:'numeric'}).format(parsed):'Geçersiz tarih';};
 const kinds={income:'Gelir',payment:'Ödeme',expense:'Gider',subscription:'Abonelik',product:'Banka ürünü'};
-const statuses={received:'Alındı',paid:'Ödendi',unpaid:'Ödenmedi',expected:'Bekleniyor',uncertain:'Durum belirsiz',plan:'Kaynak / plan'};
+const statuses={transferred:'Sonraki ekstreye devredildi',partial:'Kısmi ödeme',received:'Alındı',paid:'Ödendi',unpaid:'Ödenmedi',expected:'Bekleniyor',uncertain:'Durum belirsiz',plan:'Kaynak / plan'};
 function valueOf(field){return field.value==null || field.value===''?'Kaydedilmedi':field.type==='money'?money(field.value):field.type==='date'?date(field.value):String(field.value);}
 export default function FamilyHistory({repository,revision}) {
  const [result,setResult]=useState(null),[error,setError]=useState(''),[year,setYear]=useState(''),[month,setMonth]=useState(''),[kind,setKind]=useState(''),[status,setStatus]=useState(''),[search,setSearch]=useState(''),[view,setView]=useState('rows'),[page,setPage]=useState(0);

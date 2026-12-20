@@ -3,7 +3,7 @@ import { FormModal } from "../components/ui/FormModal";
 
 export const CardAmountModal = ({ target, onClose, onSave }) => {
   const [amount, setAmount] = useState(
-    target?.amount != null ? String(target.amount) : "",
+    (target?.statementAmount ?? target?.amount) != null ? String(target.statementAmount ?? target.amount) : "",
   );
   const [dueDate, setDueDate] = useState(() =>
     target?.dueDate ? new Date(target.dueDate).toISOString().split("T")[0] : "",

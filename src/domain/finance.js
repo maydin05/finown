@@ -1,3 +1,4 @@
+import {cardPaymentProgress} from './cardPayments.js';
 import {cardStatementIssue,statementMonthAllows} from './cardStatements.js';
 // Pure calendar/record rules shared by monthly lists and the upcoming cash-flow view.
 export function calendarDate(value) {
@@ -156,9 +157,11 @@ export function scheduledPayment(payment, products = []) {
     const original = calendarDate(payment.dueDate || payment.date);
     const card = products.find(p => String(p.id) === String(payment.productId));
     const day = Number(card?.paymentDueDay);
-    if (payment.isPaid || payment.type !== 'card' || !original || !card || !isStatementCard(card)
-        || !Number.isInteger(day) || day < 1 || day > 31) return payment;
-    return { ...payment, dueDate: dateKey(monthDate(original.getFullYear(), original.getMonth(), day)), inheritsCardDate: true };
+    const progress = cardPaymentProgress(payment, card);
+    const result = progress ? { ...payment, ledgerManaged: Array.isArray(payment.cardPaymentHistory), statementAmount: progress.total, amount: payment.isPaid ? progress.total : progress.remaining, paidAmount: progress.paid } : payment;
+    if (payment.statementConfirmed || payment.isPaid || payment.type !== 'card' || !original || !card || !isStatementCard(card)
+        || !Number.isInteger(day) || day < 1 || day > 31) return result;
+    return { ...result, dueDate: dateKey(monthDate(original.getFullYear(), original.getMonth(), day)), inheritsCardDate: true };
 }
 
 export function paymentItemsForMonth(payments = [], products = [], viewDate) {
@@ -205,7 +208,7 @@ export function cashFlow(data, today = new Date(), days = 7) {
             ...incomes.map(item => ({ ...item, direction: 'in' })),
             ...subscriptions.map(item => ({ ...item, direction: item.relatedCardId ? 'card' : 'out', amount: item.expectedAmount ?? item.amount })));
     }
-    const upcoming = rows.filter(item => inWindow(item) && !(item.direction === 'in' ? item.isReceived : item.isPaid))
+    const upcoming = rows.filter(item => !item.rolloverTargetId && inWindow(item) && !(item.direction === 'in' ? item.isReceived : item.isPaid))
         .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
     const missing = upcoming.filter(item => item.needsCardAmount);
     const known = item => !item.needsCardAmount && item.amount != null && Number.isFinite(Number(item.amount));
@@ -219,7 +222,7 @@ export function cashFlow(data, today = new Date(), days = 7) {
         ...((data.payments || []).filter(payment => !payment.isPaid && (!calendarDate(payment.dueDate || payment.date) || payment.amount == null))),
     ];
     // Historical unpaid rows are shown separately; do not invent years of recurring arrears.
-    const overdue = (data.payments || []).map(payment => scheduledPayment(payment, data.products)).filter(payment => !payment.isPaid && calendarDate(payment.dueDate || payment.date) && calendarDate(payment.dueDate || payment.date) < start);
+    const overdue = (data.payments || []).map(payment => scheduledPayment(payment, data.products)).filter(payment => !payment.isPaid && !payment.rolloverTargetId && calendarDate(payment.dueDate || payment.date) && calendarDate(payment.dueDate || payment.date) < start);
     const ambiguous = upcoming.filter(item => item.hasAmbiguousStatus).length;
     const unlinkedCardSubscriptions = upcoming.filter(item => {
         if (item.direction !== 'card') return false;

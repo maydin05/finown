@@ -4,6 +4,8 @@ Kişisel finans uygulaması: React + Vite, Supabase ve Netlify.
 
 ## Başlangıç
 
+- [Kısmi ve asgari kart ödemesi: yerel uygulama, testler ve yayın sınırı](docs/2026-12-20_kismi-ve-asgari-kart-odemesi-yerel.md)
+
 - [Avantajlı kartlar: tek liste, banka logosu, kesim ve son ödeme tarihi](docs/2026-11-21_kart-ekstre-takvimi.md)
 
 - [UX paketi 1–4: sessiz kaydetme hatası, satır içi hata, yazı tabanı, dokunma hedefleri (yerel)](docs/2026-11-21_ux-paketi-1-4-yerel.md)

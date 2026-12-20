@@ -15,7 +15,7 @@ export function sharedHistory(data,scope,today,period='') {
  const productName=id=>id==null ? null : products.find(p=>String(p.id)===String(id))?.name || 'Ürün paylaşılmıyor';
  for(const p of pick('payments')) {
   const date=dateKey(p.dueDate || p.date) || null;if(date)years.add(date.slice(0,4));
-  const row={key:`payment:${p.id}`,kind:'payment',title:p.title || 'Ödeme',date,amount:p.amount ?? null,status:p.isPaid?'paid':'unpaid',details:[d('Ödeme tarihi',date,'date'),d('Tutar',p.amount,'money'),d('Açıklama',p.subtitle),d('Ürün',productName(p.productId)),d('Ödeme türü',paymentType(p.type))]};
+  const row={key:`payment:${p.id}`,kind:'payment',title:p.title || 'Ödeme',date,amount:p.amount ?? null,status:p.rolloverTargetId?'transferred':p.isPaid?'paid':Number(p.paidAmount)>0?'partial':'unpaid',details:[d('Ödeme tarihi',date,'date'),d('Tutar',p.amount,'money'),...(p.type==='card' && p.paidAmount!=null ? [d('Ödenen tutar',p.isPaid?p.amount:p.paidAmount,'money'),d('Kalan borç',p.isPaid?0:Math.max(0,Number(p.amount)-Number(p.paidAmount)),'money'),d('Bankanın asgari tutarı',p.minimumAmount,'money'),...(p.rolloverTargetId ? [d('Sonraki ekstreye devredilen',p.rolloverAmount,'money')] : []),...(p.cardPaymentHistory || []).map(e=>d(`Ödeme ${e.paidOn}${e.voidedAt?' (iptal)':e.forwardedTo?' (aktarıldı)':''}`,e.amount,'money'))] : []),d('Açıklama',p.subtitle),d('Ürün',productName(p.productId)),d('Ödeme türü',paymentType(p.type))]};
   if(!period || date?.startsWith(period))rows.push(row);
  }
  for(const [table,kind] of groups)for(const source of pick(table)) {

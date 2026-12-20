@@ -23,3 +23,9 @@
 - Netlify otomatik yayını hesap kredi kullanımı aşıldığı için atladı: `Skipped due to account credit usage exceeded`.
 - Canlı önceki yayında kaldı. Yeni davranışın canlı hesap/mobil kabulü yapılamadı; yerel mobil kanıt canlı kabulü sayılmaz.
 - Kota veya faturalandırma ayarı değiştirilmedi. Yeniden yayın için Netlify hesap kotası engeli giderilmeli.
+
+## Kredi alımı sonrası tamamlanan yayın
+
+- Kullanıcının yaptığı kredi alımı sonrası tarih düzeltmesi yeniden yayınlandı. Netlify üretim durumu `ready`, yayın commit'i `ff9822d4695c5329dc11a9f81199a6b6b37b9b1f`.
+- Canlı HTML/bundle geri okumasında yeni tarih kuralı ve form yönlendirmesi doğrulandı; 320/375/430 pikselde 6 oturumsuz canlı smoke testi geçti. Oturum içindeki gerçek ödeme eylemleri çalıştırılmadı.
+- Bu yayın mevcut kayıtları değiştirmedi.

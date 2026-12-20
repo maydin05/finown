@@ -13,6 +13,7 @@ export function RecordRow({
   status,
   unknown = false,
   detail,
+  summary,
   actions = [],
   onEnterAmount,
   visual,
@@ -64,6 +65,7 @@ export function RecordRow({
           )}
         </span>
       </button>
+      {summary && <div className="record-summary">{summary}</div>}
       {!readOnly && unknown && onEnterAmount && (
         <button className="inline-action" onClick={onEnterAmount}>
           Ekstre tutarı gir <Icon name="arrow-right" size={13} />

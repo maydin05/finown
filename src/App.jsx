@@ -1,3 +1,4 @@
+import {CardPartialPaymentModal} from './modals/CardPartialPaymentModal';
 import React, { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { supabase } from "./lib/supabase";
@@ -57,7 +58,7 @@ function AppContent({session,auth,router}) {
     updateSource,
     deleteSource,
     upsertPayment,
-    editPayment,
+    editPayment, saveCardPaymentProgress,
     removePayment,
     markSubscriptionPaid,
   } = useData();
@@ -137,11 +138,14 @@ function AppContent({session,auth,router}) {
     if (addingDebt) type = "expense";
     if (type === "expense" && item?.installmentSchedule)
       item = expenseSources.find(source => source.id === item.id) || item;
+    if (type === "payment_confirm") item = {...item, confirmationRequestId: crypto.randomUUID()};
     setEditingItem(item);
     setModalCallback(() => callback);
 
     // Reset forms based on type
-    if (type === "bank") {
+    if (type === "card_partial") {
+      setActiveModal("cardPartialModal");
+    } else if (type === "bank") {
       setNewBankName(item ? item.name : "");
       setNewBankColor(item ? item.color : "from-blue-600 to-blue-800");
       setActiveModal("bankModal");
@@ -661,6 +665,7 @@ function AppContent({session,auth,router}) {
             onSave={handleSaveNote}
           />
         )}
+        {activeModal === "cardPartialModal" && <CardPartialPaymentModal key={editingItem.id} payment={editingItem} card={products.find(card => String(card.id) === String(editingItem.productId))} onClose={closeModal} onFollowTarget={setEditingItem} onSave={async (input,record=editingItem) => {await saveCardPaymentProgress(record,input);closeModal();}}/>}
         {activeModal === "cardAmountModal" && (
           <CardAmountModal
             target={editingItem}
@@ -681,6 +686,8 @@ function AppContent({session,auth,router}) {
                   const { id, isVirtual, subtitle, isManual, ...payload } =
                     payment;
                   await upsertPayment({ ...payload, isPaid: true });
+                } else if (payment.type === "card") {
+                  await saveCardPaymentProgress(payment,{action:"pay",payload:{amount:payment.amount,paidOn:dateKey()},requestId:payment.confirmationRequestId || crypto.randomUUID()});
                 } else {
                   await editPayment(payment.id, { isPaid: true, ...(payment.inheritsCardDate ? { dueDate: payment.dueDate } : {}) });
                 }
