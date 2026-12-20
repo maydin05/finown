@@ -1947,3 +1947,8 @@ body {
 .payment-detail-grid > div:nth-child(2) { background:#edf6ef; }
 .payment-detail-grid > div:nth-child(4) { background:#f3eef9; }
 @media(max-width:350px) { .payment-row .movement-main { gap:9px; } .payment-row .movement-amount { font-size:13px; } .payment-row .movement-copy h3 { font-size:13px; } .payment-detail-grid dd { font-size:14px; } }
+
+.payment-row:has(> .inline-action) { position:relative; }
+.payment-row:has(> .inline-action) .movement-amount { width:100px; max-width:100px; }
+.payment-row:has(> .inline-action) .unknown-amount { visibility:hidden; }
+.payment-row > .inline-action { position:absolute; right:0; top:50%; transform:translateY(-50%); margin:0; padding:8px 10px; min-height:44px; border:1px solid #ecdcb8; border-radius:10px; background:#faf3e4; color:#895b19; font-size:12px; font-weight:650; gap:5px; }

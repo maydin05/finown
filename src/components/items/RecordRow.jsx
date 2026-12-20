@@ -69,8 +69,8 @@ export function RecordRow({
         </span>
       </button>
       {!readOnly && unknown && onEnterAmount && (
-        <button className="inline-action" onClick={onEnterAmount}>
-          Ekstre tutarı gir <Icon name="arrow-right" size={13} />
+        <button className="inline-action" aria-label="Ekstre tutarı gir" onClick={onEnterAmount}>
+          {compact ? "Ekstre gir" : "Ekstre tutarı gir"} <Icon name="arrow-right" size={13} />
         </button>
       )}
       {open && (

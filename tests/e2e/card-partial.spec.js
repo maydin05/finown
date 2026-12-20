@@ -24,3 +24,13 @@ test('actual next statement confirmation and rollover forwards post-cutoff payme
 test('shared read-only view has no payment mutation actions',async({page})=>{
  await page.goto('/tests/card-partial-preview.html?readonly');await page.getByRole('button',{name:'Örnek ekstre ayrıntısı',exact:true}).click();await expect(page.getByRole('button',{name:'Kısmi / asgari ödeme gir',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Ödendi olarak işaretle',exact:true})).toHaveCount(0);
 });
+test('missing-statement action stays on the same compact row and opens the form without writing',async({page})=>{
+ await page.goto('/tests/card-partial-preview.html?missing');
+ const row=page.getByRole('button',{name:'Örnek eksik ekstre ayrıntısı',exact:true}).locator('..');
+ expect(await row.evaluate(el=>el.getBoundingClientRect().height)).toBeLessThanOrEqual(116);
+ await expect(row.getByRole('button',{name:'Ekstre tutarı gir',exact:true})).toBeVisible();
+ const before=await page.getByTestId('records').textContent();
+ await row.getByRole('button',{name:'Ekstre tutarı gir',exact:true}).click();await expect(page.getByRole('dialog',{name:'Kredi Kartı Ödemesi',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Vazgeç',exact:true}).click();expect(await page.getByTestId('records').textContent()).toBe(before);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
