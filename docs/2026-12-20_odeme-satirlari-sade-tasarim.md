@@ -15,3 +15,7 @@
 - Gerçek hesaptaki son liste ve ekstre giriş düğmesi 320/375/430 pikselde doğrulandı; yatay taşma yok. Dört banka logosu başarıyla yüklendi.
 - Eksik ekstre satırı canlıda 150 pikselden 96 piksele indi; diğer görünen satırlar 83–96 piksel aralığında. Finansal dökümler ayrıntı penceresinde açılıyor.
 - Gerçek ekstre formu açılıp Vazgeç ile kapatıldı. Herhangi bir kayıt, tutar, tarih veya ödeme durumu kaydedilmedi; son finans karşılaştırmasında 10 tablo değişmeden kaldı.
+
+## Kapanış
+
+- 2026-12-20 09:00 TRT — Ödeme listesi kapanışı — Kullanıcı kabulüyle tamamlandı; canlı yayın, mobil görünüm ve kayıt koruması doğrulandı — Metin yoğunluğu giderildi, ek iş beklemiyor — mac-codex
