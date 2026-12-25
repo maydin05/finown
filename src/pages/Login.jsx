@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { loginErrorMessage } from "../lib/loginError";
 import { Icon } from "../components/ui/Icon";
 
 export default function Login({ auth = supabase.auth }) {
@@ -21,7 +22,7 @@ export default function Login({ auth = supabase.auth }) {
       const { error } = await auth.signInWithPassword({email: email.trim(), password});
       if (error) throw error;
     } catch (err) {
-      setError(err.code === 'invalid_credentials' ? 'E-posta veya şifre hatalı.' : err.status === 429 ? 'Çok fazla deneme yapıldı. Biraz sonra tekrar dene.' : 'Giriş yapılamadı. Bilgilerini kontrol edip tekrar dene.');
+      setError(loginErrorMessage(err));
     } finally {
       submitting.current = false;
       setLoading(false);
